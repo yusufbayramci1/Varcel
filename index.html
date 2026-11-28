@@ -1,1534 +1,758 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OBSIDION ($OBS) | V2 Presale, Burn Engine & DeFi Ecosystem</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memecoin Botu: Araştırma ve Deneme Simülatörü</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --card: #131a22;
+    --text: #e6edf3;
+    --muted: #8b98a5;
+    --accent: #4cc9f0;
+    --warn: #ff6b6b;
+    --ok: #7bd88f;
+    --border: #22303c;
+    --field: #0e1520;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 1.8rem; margin: 0 0 8px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  h3 { font-size: 1.05rem; margin: 0 0 10px; }
+  .lead { color: var(--muted); margin-top: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.85rem; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+  .warn { border-left: 4px solid var(--warn); }
+  .ok { border-left: 4px solid var(--ok); }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  td { white-space: nowrap; }
+  td.wrap { white-space: normal; }
+  a { color: var(--accent); }
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    margin-left: 6px;
+  }
+  .pos { color: var(--ok); }
+  .neg { color: var(--warn); }
 
-  <!-- DNS Prefetch & Preconnect for Zero-Latency Handshakes -->
-  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
-  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  /* simülatör */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    background: var(--field);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    font: inherit;
+  }
+  textarea { resize: vertical; font-size: 0.85rem; }
+  button {
+    background: #1d2a37;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font: inherit;
+  }
+  button.primary { background: var(--accent); color: #06121a; border-color: var(--accent); font-weight: 600; }
+  button.danger { border-color: var(--warn); color: var(--warn); }
+  button[data-sell] { padding: 4px 10px; font-size: 0.85rem; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  .row select { width: auto; min-width: 260px; }
+  .status { font-size: 0.9rem; color: var(--muted); min-height: 1.4em; margin: 8px 0; }
+  .modebox { font-size: 0.9rem; border-left: 4px solid var(--accent); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; }
+  .kpi { background: var(--field); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .kpi .k { font-size: 0.75rem; color: var(--muted); }
+  .kpi .v { font-size: 1.1rem; font-weight: 600; }
+  #chart {
+    width: 100%;
+    height: 120px;
+    background: var(--field);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: block;
+  }
+  .sub { margin: 18px 0 6px; font-size: 0.95rem; color: var(--muted); }
 
-  <!-- Non-Blocking Static Tailwind CSS (15KB vs 350KB Runtime Compiler) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
-
-  <!-- Non-Blocking Asynchronous Google Fonts -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
-  </noscript>
-
-  <!-- Deferred Ethers.js v6 (Does Not Block HTML Rendering) -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
-
-  <style>
-    :root {
-      --bg-950: #07070B;
-      --bg-900: #0C0D14;
-      --bg-850: #12141F;
-      --bg-800: #1A1D2D;
-    }
-
-    body {
-      background-color: var(--bg-950);
-      color: #F8FAFC;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-image:
-        radial-gradient(circle at 12% 8%, rgba(251, 191, 36, 0.14) 0%, transparent 38%),
-        radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.10) 0%, transparent 42%),
-        radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.08) 0%, transparent 45%);
-      min-height: 100vh;
-    }
-
-    .font-display { font-family: 'Cinzel', Georgia, serif; }
-    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
-    .bg-obsidian-950 { background-color: #07070B; }
-    .bg-obsidian-950\/90 { background-color: rgba(7, 7, 11, 0.90); }
-    .bg-obsidian-950\/80 { background-color: rgba(7, 7, 11, 0.80); }
-    .bg-obsidian-900 { background-color: #0C0D14; }
-    .bg-obsidian-900\/90 { background-color: rgba(12, 13, 20, 0.90); }
-    .bg-obsidian-850 { background-color: #12141F; }
-    .text-amber-300 { color: #FCD34D; }
-    .text-amber-400 { color: #FBBF24; }
-    .text-amber-200 { color: #FDE68A; }
-    .text-emerald-300 { color: #6EE7B7; }
-    .text-emerald-400 { color: #34D399; }
-    .text-sky-300 { color: #7DD3FC; }
-    .text-sky-400 { color: #38BDF8; }
-    .text-rose-300 { color: #FDA4AF; }
-    .text-rose-400 { color: #FB7185; }
-    .text-slate-200 { color: #E2E8F0; }
-    .text-slate-300 { color: #CBD5E1; }
-    .text-slate-400 { color: #94A3B8; }
-    .text-slate-500 { color: #64748B; }
-    .bg-amber-500\/10 { background-color: rgba(245, 158, 11, 0.10); }
-    .bg-amber-500\/15 { background-color: rgba(245, 158, 11, 0.15); }
-    .bg-amber-500\/20 { background-color: rgba(245, 158, 11, 0.20); }
-    .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.10); }
-    .bg-emerald-500\/15 { background-color: rgba(16, 185, 129, 0.15); }
-    .bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.20); }
-    .bg-sky-500\/10 { background-color: rgba(14, 165, 233, 0.10); }
-    .bg-sky-500\/15 { background-color: rgba(14, 165, 233, 0.15); }
-    .bg-rose-500\/15 { background-color: rgba(244, 63, 94, 0.15); }
-    .bg-rose-950\/60 { background-color: rgba(76, 5, 25, 0.60); }
-    .border-amber-500\/15 { border-color: rgba(245, 158, 11, 0.15); }
-    .border-amber-500\/20 { border-color: rgba(245, 158, 11, 0.20); }
-    .border-amber-500\/25 { border-color: rgba(245, 158, 11, 0.25); }
-    .border-amber-500\/30 { border-color: rgba(245, 158, 11, 0.30); }
-    .border-amber-400\/30 { border-color: rgba(251, 191, 36, 0.30); }
-    .border-amber-400\/40 { border-color: rgba(251, 191, 36, 0.40); }
-    .border-amber-400\/60 { border-color: rgba(251, 191, 36, 0.60); }
-    .border-emerald-400\/30 { border-color: rgba(52, 211, 153, 0.30); }
-    .border-emerald-400\/50 { border-color: rgba(52, 211, 153, 0.50); }
-    .border-emerald-500\/30 { border-color: rgba(16, 185, 129, 0.30); }
-    .border-emerald-500\/40 { border-color: rgba(16, 185, 129, 0.40); }
-    .border-sky-400\/30 { border-color: rgba(56, 189, 248, 0.30); }
-    .border-sky-400\/50 { border-color: rgba(56, 189, 248, 0.50); }
-    .border-sky-500\/30 { border-color: rgba(14, 165, 233, 0.30); }
-    .border-rose-500\/25 { border-color: rgba(244, 63, 94, 0.25); }
-    .border-rose-500\/30 { border-color: rgba(244, 63, 94, 0.30); }
-    .border-rose-500\/35 { border-color: rgba(244, 63, 94, 0.35); }
-    .border-white\/5 { border-color: rgba(255, 255, 255, 0.05); }
-    .border-white\/10 { border-color: rgba(255, 255, 255, 0.10); }
-    .border-white\/15 { border-color: rgba(255, 255, 255, 0.15); }
-    .border-white\/20 { border-color: rgba(255, 255, 255, 0.20); }
-    .rounded-3xl { border-radius: 1.5rem; }
-    .rounded-2xl { border-radius: 1rem; }
-    .backdrop-blur-xl { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
-    .backdrop-blur-md { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-
-    .obsidian-card {
-      background: linear-gradient(165deg, rgba(20, 22, 34, 0.88) 0%, rgba(10, 11, 18, 0.96) 100%);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(251, 191, 36, 0.22);
-      box-shadow: 0 12px 36px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 0 rgba(253, 230, 138, 0.12);
-    }
-
-    .obsidian-card-gold {
-      background: linear-gradient(165deg, rgba(32, 26, 18, 0.92) 0%, rgba(11, 12, 19, 0.97) 100%);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      box-shadow: 0 0 36px rgba(245, 158, 11, 0.18), inset 0 1px 0 0 rgba(253, 230, 138, 0.24);
-    }
-
-    .gold-gradient-text {
-      background: linear-gradient(135deg, #FEF08A 0%, #FBBF24 48%, #F97316 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .btn-gold {
-      background: linear-gradient(135deg, #FDE047 0%, #F59E0B 50%, #EA580C 100%);
-      background-size: 200% auto;
-      color: #09090B;
-      font-weight: 800;
-      box-shadow: 0 0 22px rgba(245, 158, 11, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.65);
-      transition: all 0.2s ease;
-    }
-    .btn-gold:hover:not(:disabled) {
-      background-position: right center;
-      box-shadow: 0 0 30px rgba(251, 191, 36, 0.72);
-      transform: translateY(-1px);
-    }
-    .btn-gold:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    .btn-emerald {
-      background: linear-gradient(135deg, #34D399 0%, #10B981 55%, #059669 100%);
-      color: #04130D;
-      font-weight: 800;
-      box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
-      transition: all 0.2s ease;
-    }
-    .btn-emerald:hover:not(:disabled) {
-      box-shadow: 0 0 28px rgba(52, 211, 153, 0.65);
-      transform: translateY(-1px);
-    }
-
-    .btn-fire {
-      background: linear-gradient(135deg, #FB7185 0%, #F97316 55%, #DC2626 100%);
-      color: #FFF;
-      font-weight: 800;
-      box-shadow: 0 0 20px rgba(249, 115, 22, 0.35);
-      transition: all 0.2s ease;
-    }
-    .btn-fire:hover:not(:disabled) {
-      box-shadow: 0 0 28px rgba(249, 115, 22, 0.65);
-      transform: translateY(-1px);
-    }
-
-    .field-input {
-      background-color: #07070B;
-      border: 1px solid rgba(251, 191, 36, 0.26);
-      border-radius: 0.75rem;
-      padding: 0.65rem 0.9rem;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.875rem;
-      color: #F8FAFC;
-      width: 100%;
-      transition: border-color 0.2s;
-    }
-    .field-input:focus {
-      outline: none;
-      border-color: #FBBF24;
-    }
-
-    input[type="range"] {
-      accent-color: #FBBF24;
-    }
-  </style>
+  footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; }
+  @media (max-width: 600px) {
+    h1 { font-size: 1.5rem; }
+  }
+</style>
 </head>
-<body class="flex flex-col justify-between">
+<body>
+<main>
 
-  <!-- LIVE PROTOCOL TICKER BAR -->
-  <div class="bg-obsidian-900 border-b border-amber-500/20 py-1.5 px-4 text-xs font-mono text-slate-300">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-3 sm:gap-5">
-        <span class="text-emerald-400 font-bold">● ROBINHOOD CHAIN (4663)</span>
-        <span>Min Entry: <strong class="text-amber-300">0.00001 ETH (~$0.03)</strong></span>
-        <span class="hidden md:inline">Mid-Cap Fast Close: <strong class="text-sky-300">14.0 ETH (48h Trigger)</strong></span>
-        <span class="hidden lg:inline">Burn Floor: <strong class="text-rose-400">21,000,000 $OBS</strong></span>
-      </div>
-      <div class="flex items-center gap-4">
-        <span id="tickerRaised" class="text-white font-bold">Raised: 0.0000 ETH</span>
-        <span id="tickerBuyers" class="text-emerald-300">Buyers: 0</span>
-        <button onclick="openBridgeModal()" class="text-amber-300 hover:underline cursor-pointer">⚡ Bridge ETH</button>
-        <a href="https://x.com/ObsidionT" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:underline">@ObsidionT ↗</a>
-      </div>
+<h1>Memecoin İşlem Botu: Araştırma ve Deneme Simülatörü</h1>
+<p class="lead">Sosyal medyada paylaşılan "6 ajanlı Desk" sistemi için açık kaynak karşılaştırması, risk notu ve sanal bakiyeli deneme ortamı. Hazırlanma tarihi: 29 Kasım 2026.</p>
+
+<div class="card warn">
+  <strong>Önemli:</strong> Bu sayfa yatırım tavsiyesi değildir. Paylaşılan sistemin getirisine dair bağımsız bir kanıt bulunamadı. Memecoin işlemleri çok yüksek kayıp riski taşır. Bu sayfada gerçek para, cüzdan veya özel anahtar kullanılmaz.
+</div>
+
+<h2>1. Paylaşımdaki sistem</h2>
+<div class="tablewrap">
+<table>
+  <tr><th>Ajan</th><th>Paylaşıma göre görevi</th><th>Teknik karşılığı</th></tr>
+  <tr><td><strong>Scout</strong></td><td class="wrap">Yeni çiftleri (havuzları) izler</td><td class="wrap">Yeni token / havuz dinleyicisi</td></tr>
+  <tr><td><strong>Filter</strong></td><td class="wrap">Riskli tokenleri eler (LP kilidi, mint yetkisi, holder yoğunluğu)</td><td class="wrap">Güvenlik kontrolleri</td></tr>
+  <tr><td><strong>Analyst</strong></td><td class="wrap">Kalanları 0–1 arası skorlar</td><td class="wrap">Skorlama modeli (kural tabanlı veya LLM)</td></tr>
+  <tr><td><strong>Executor</strong></td><td class="wrap">Sermayenin %8'i ile alım yapar</td><td class="wrap">Swap / alım işlemi</td></tr>
+  <tr><td><strong>Risk</strong></td><td class="wrap">−%6 stop, +%12 üstünde trailing stop</td><td class="wrap">Çıkış otomasyonu</td></tr>
+  <tr><td><strong>Logger</strong></td><td class="wrap">Her kararı kaydeder</td><td class="wrap">Log ve raporlama</td></tr>
+  <tr><td><strong>Bear</strong></td><td class="wrap">Alım öncesi karşı argüman üretir</td><td class="wrap">Ek onay / veto katmanı</td></tr>
+</table>
+</div>
+
+<h2>2. Benzer açık kaynak projeler</h2>
+
+<div class="card">
+  <strong>tradeonmeta/pumpfun-sniper</strong><span class="tag">TypeScript</span><br>
+  Pump.fun için sniper. Tespit (monitor), alım (sniper) ve çıkış (seller) modülleri ayrı dosyalarda. README, memecoin sniping'in yüksek risk taşıdığını ve getiri garantisi olmadığını açıkça belirtiyor.<br>
+  <a href="https://github.com/tradeonmeta/pumpfun-sniper" target="_blank" rel="noopener">github.com/tradeonmeta/pumpfun-sniper</a>
+</div>
+
+<div class="card">
+  <strong>thougi/sol-sniper-bot</strong><span class="tag">TypeScript</span><br>
+  Raydium'da yeni açılan havuzları dinleyip sabit tutarda alım yapan bir örnek. Sayfada filtre katmanı tarif edilmiyor; yalnızca dinleme ve sabit tutarlı alım anlatılıyor.<br>
+  <a href="https://github.com/thougi/sol-sniper-bot" target="_blank" rel="noopener">github.com/thougi/sol-sniper-bot</a>
+</div>
+
+<div class="card">
+  <strong>Solara Snipe Bot MCP</strong><span class="tag">Python</span><br>
+  Botu bir yapay zekâ asistanına (Claude, Cursor vb.) MCP araçları olarak açan sürüm. Asistan bakiyeyi, açık pozisyonları ve P&amp;L'yi okuyabiliyor; tüm pozisyonları tek komutla satabiliyor. Yalnızca Windows için tarif ediliyor.<br>
+  <a href="https://github.com/Solara-Snipe-Bot/Solara-Snipe-Bot" target="_blank" rel="noopener">github.com/Solara-Snipe-Bot/Solara-Snipe-Bot</a>
+</div>
+
+<div class="card">
+  <strong>Akademik çalışma: arXiv:2601.08641</strong><br>
+  Memecoin copy-trading için üç ajanlı LLM mimarisi (coin değerlendirme, cüzdan seçimi, zamanlama) ve manipülatif botlara karşı savunma yöntemi. Yazarlar, manipülatif botların copy trader'ları hedef aldığını belirtiyor.<br>
+  <a href="https://arxiv.org/abs/2601.08641" target="_blank" rel="noopener">arxiv.org/abs/2601.08641</a>
+</div>
+
+<div class="card warn">
+  <strong>Dikkat:</strong> GitHub ve arama sonuçlarında "premium bot", "key satın al" veya "deneme sürümü" ile satılan sniper projeleri de var. Bu tür projeler özel anahtarını isteyebilir. Kodu okumadan çalıştırma.
+</div>
+
+<h2>3. Filter ajanının kontrolleri</h2>
+<div class="card">
+  <ul>
+    <li><strong>Mint yetkisi:</strong> Hâlâ aktifse geliştirici sınırsız yeni arz basabilir.</li>
+    <li><strong>Freeze yetkisi:</strong> Aktifse senin token'larını dondurabilir; satamazsın.</li>
+    <li><strong>LP kilidi / yakımı:</strong> Likidite kilitli veya yakılmış değilse havuz boşaltılabilir.</li>
+    <li><strong>Holder yoğunluğu:</strong> İlk 10 cüzdan büyük pay tutuyorsa dump riski artar.</li>
+    <li><strong>Honeypot / satış vergisi:</strong> Satışa izin vermeyen ya da yüksek satış vergisi uygulayan kontratlar.</li>
+  </ul>
+  <p>Bu kontroller faydalı ama yeterli değil. RugCheck tarzı skorlar sezgisel tahmindir; "temiz" görünen bir token da likidite çekilmesi, içeriden satış veya sosyal manipülasyon yüzünden değer kaybedebilir.</p>
+</div>
+
+<h2>4. Risk verileri</h2>
+<div class="card warn">
+  <ul>
+    <li>
+      <strong>Solidus Labs (2025 raporu):</strong> Pump.fun'da başlatılan memecoin'lerin yaklaşık %98,6'sı pump-and-dump veya rug pull olarak sınıflandırılmış. Raydium havuzlarının yaklaşık %93'ü rug pull belirtisi göstermiş. Medyan rug pull tutarı yaklaşık 2.832 $.<br>
+      <a href="https://www.soliduslabs.com/reports/solana-rug-pulls-pump-dumps-crypto-compliance" target="_blank" rel="noopener">Solidus Labs raporu</a>
+    </li>
+    <li>
+      <strong>Sapienza Üniversitesi (arXiv:2507.01963):</strong> %100'ün üzerinde getiri yapan tokenların %82,8'inde yapay büyüme stratejisi izleri bulunmuş. Pump-and-dump ve rug pull'a maruz kalan tokenların çoğunda daha önce wash trading veya LPI görülmüş.<br>
+      <a href="https://arxiv.org/abs/2507.01963" target="_blank" rel="noopener">arXiv:2507.01963</a>
+    </li>
+  </ul>
+</div>
+
+<h2>5. Paylaşımdaki iddialar hakkında</h2>
+<div class="card">
+  <ul>
+    <li>Ekran görüntülerinde doğrulanabilir bir performans kaydı yok. Gösterilen tek işlem: $BUN için +27,78 $ kâr.</li>
+    <li>Desk ekranında "0 traded" sayacı görünüyor; sistemin işlem yaptığı dönemler gösterilmiyor.</li>
+    <li>Aynı "$2.4M insider sale" hem AVGO hem NVDA için gösterilmiş; bu bir örnek veya taslak veri olabilir.</li>
+    <li>Sistemin açık kaynak kodu ya da bağımsız doğrulanmış bir sonucu bulunamadı.</li>
+    <li>−%6 stop ve %12 trailing stop, sığ likiditeli tokenlerde beklenen fiyattan çok daha kötü dolabilir (slippage). Likidite tamamen çekilirse satış hiç gerçekleşmeyebilir.</li>
+  </ul>
+</div>
+
+<h2>6. Eğer ilerlenecekse</h2>
+<div class="card ok">
+  <ol>
+    <li><strong>Önce simülasyon:</strong> Gerçek para koymadan, canlı fiyat verisiyle en az birkaç hafta deneme yap. Tüm sinyaller ve işlemler kaydedilsin.</li>
+    <li><strong>Anahtar güvenliği:</strong> Özel anahtarı koda, dosyaya veya sohbete yazma. Ayrı bir cüzdan kullan ve yalnızca kaybetmeyi göze alabileceğin tutarı koy.</li>
+    <li><strong>Kod incelemesi:</strong> Çalıştırmadan önce kodu oku. Açık kaynak olmayan veya anahtar isteyen her şeyi reddet.</li>
+    <li><strong>Yasal ve vergisel durum:</strong> Türkiye'deki kripto düzenlemeleri ve vergilendirme için bir uzmanla görüş al.</li>
+  </ol>
+</div>
+
+<h2>7. Bot planı: modüller ve bu sürümdeki durumları</h2>
+<div class="tablewrap">
+<table>
+  <tr><th>Modül</th><th>Bu sürümde</th><th>Not</th></tr>
+  <tr><td><strong>Scout</strong> (veri)</td><td class="wrap">Canlı mod: DexScreener'da yeni güncellenen Solana profilleri ve elle eklenen adresler. Demo modu: sahte tokenler</td><td class="wrap">Yeni havuzları doğrudan dinlemez; profil listesini ve fiyatları periyodik olarak çeker</td></tr>
+  <tr><td><strong>Filter</strong></td><td class="wrap">Likidite eşiği, eski veri kontrolü</td><td class="wrap">Mint, freeze, LP kilidi ve holder kontrolü yok; ayrı bir kaynak gerekir</td></tr>
+  <tr><td><strong>Analyst</strong></td><td class="wrap">Yok</td><td class="wrap">Otomatik girişler listedeki uygun tokenlerden rastgele seçim yapar</td></tr>
+  <tr><td><strong>Executor</strong></td><td class="wrap">Yalnızca sanal bakiye</td><td class="wrap">Gerçek işlem yok, kasıtlı</td></tr>
+  <tr><td><strong>Risk</strong></td><td class="wrap">Sabit stop ve trailing stop</td><td class="wrap">Trailing mesafesi varsayım, ayarlanabilir</td></tr>
+  <tr><td><strong>Logger</strong></td><td class="wrap">İşlem günlüğü</td><td class="wrap">Yalnızca bu tarayıcıda saklanır</td></tr>
+  <tr><td><strong>Cüzdan / anahtar</strong></td><td class="wrap">Yok</td><td class="wrap">Kasıtlı. Gerçek para aşamasına ancak simülasyon sonuçları kayıt altına alındıktan sonra geçilmeli</td></tr>
+</table>
+</div>
+
+<h2>8. Deneme bakiyesi (simülatör)</h2>
+
+<div class="card warn">
+  Bu bölüm <strong>sanal para</strong> kullanır. Canlı modda token isimleri ve fiyatlar gerçek piyasadan gelir, ama hiçbir alım-satım yapılmaz; işlemler yalnızca bu tarayıcıda kaydedilir ve başka cihazda görünmez.
+</div>
+
+<div class="card">
+  <h3>Ayarlar</h3>
+  <div class="grid">
+    <div><label for="cStart">Başlangıç bakiyesi ($)</label><input id="cStart" type="number" value="1000" min="10"></div>
+    <div><label for="cPos">Pozisyon oranı (%)</label><input id="cPos" type="number" value="8" step="0.5"></div>
+    <div><label for="cStop">Stop (%)</label><input id="cStop" type="number" value="6" step="0.5"></div>
+    <div><label for="cTrailAct">Trailing aktivasyonu (%)</label><input id="cTrailAct" type="number" value="12" step="0.5"></div>
+    <div><label for="cTrailDist">Trailing mesafesi (%), varsayım</label><input id="cTrailDist" type="number" value="6" step="0.5"></div>
+    <div><label for="cFee">İşlem maliyeti, her yön (%)</label><input id="cFee" type="number" value="1" step="0.1"></div>
+    <div><label for="cMaxPos">Maks. açık pozisyon</label><input id="cMaxPos" type="number" value="3" min="1"></div>
+    <div><label for="cMinLiq">Min. likidite ($)</label><input id="cMinLiq" type="number" value="20000"></div>
+    <div>
+      <label for="cSource">Veri kaynağı</label>
+      <select id="cSource">
+        <option value="live">Canlı (gerçek Solana tokenleri, sanal para)</option>
+        <option value="demo">Demo (sahte fiyatlar, yalnızca mekanik test)</option>
+      </select>
     </div>
   </div>
-
-  <!-- TOP NAVBAR -->
-  <header class="sticky top-0 z-40 bg-obsidian-950/90 backdrop-blur-xl border-b border-amber-500/25">
-    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-300 via-yellow-500 to-red-700 p-0.5">
-          <div class="w-full h-full rounded-full bg-obsidian-950 flex items-center justify-center">
-            <span class="font-display font-black text-lg gold-gradient-text">Ω</span>
-          </div>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="font-display font-extrabold text-base sm:text-lg tracking-wider gold-gradient-text">OBSIDION</span>
-            <span class="px-2 py-0.5 text-xs font-mono font-bold rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">$OBS V2 LIVE</span>
-          </div>
-          <p class="text-xs text-slate-400 hidden sm:block">Hyper-Deflationary DeFi Protocol • Robinhood Chain (L2)</p>
-        </div>
-      </div>
-
-      <!-- Navigation & Wallet -->
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <a href="#burn-portal" class="hidden xl:inline-block text-xs font-medium text-rose-300 px-2 py-1.5 transition">🔥 Burn Engine</a>
-        <a href="#leaderboard" class="hidden xl:inline-block text-xs font-medium text-slate-300 px-2 py-1.5 transition">Leaderboard</a>
-        <a href="#simulator" class="hidden lg:inline-block text-xs font-medium text-slate-300 px-2 py-1.5 transition">Simulator</a>
-        <a href="#kol-hub" class="hidden lg:inline-block text-xs font-medium text-slate-300 px-2 py-1.5 transition">KOL Hub</a>
-        <a href="#tokenomics" class="hidden lg:inline-block text-xs font-medium text-slate-300 px-2 py-1.5 transition">Tokenomics</a>
-
-        <button onclick="openBridgeModal()" class="hidden sm:flex px-3 py-2 rounded-xl bg-obsidian-850 border border-sky-500/30 text-xs font-mono text-sky-300 transition items-center gap-1 cursor-pointer">
-          <span>🌉 Bridge</span>
-        </button>
-
-        <button onclick="addObsTokenToWallet()" title="Add $OBS to MetaMask" class="hidden md:flex px-3 py-2 rounded-xl bg-obsidian-850 border border-amber-500/30 text-xs font-mono text-amber-300 transition items-center gap-1 cursor-pointer">
-          <span>+ $OBS</span>
-        </button>
-
-        <button onclick="switchOrAddRobinhoodChain()" class="px-3 py-2 rounded-xl bg-obsidian-850 border border-emerald-500/30 text-xs font-mono text-emerald-300 flex items-center gap-1.5 cursor-pointer">
-          <span id="networkDot" class="w-2 h-2 rounded-full bg-gray-500"></span>
-          <span id="networkLabel">Chain 4663</span>
-        </button>
-
-        <button onclick="manualRefresh()" title="Sync On-Chain Data" class="p-2 rounded-xl bg-obsidian-850 border border-amber-500/25 text-amber-300 transition cursor-pointer">
-          🔄
-        </button>
-
-        <button id="connectWalletBtn" onclick="connectWallet()" class="btn-gold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
-          <span>🦊</span>
-          <span id="connectBtnText">Connect Wallet</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- MAIN CONTENT -->
-  <main class="max-w-7xl mx-auto w-full px-4 pt-8 pb-16 space-y-12">
-
-    <!-- HERO & LIVE PRESALE TERMINAL -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-      <!-- LEFT COLUMN (7 Cols) -->
-      <div class="lg:col-span-7 space-y-6">
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-xs font-mono text-amber-300">
-            <span class="w-2 h-2 rounded-full bg-green-400 animate-ping"></span>
-            <span>V2 Presale Live • On-Chain Refund Shield Active</span>
-          </div>
-          <button onclick="openBridgeModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 text-xs font-mono text-sky-300 transition cursor-pointer">
-            <span>Need Robinhood ETH? Bridge in 15s →</span>
-          </button>
-        </div>
-
-        <h1 class="font-display text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
-          Scarcity-Engineered DeFi on <span class="gold-gradient-text">Robinhood Chain</span>
-        </h1>
-
-        <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
-          OBSIDION ($OBS) combines an accessible V2 Presale entry starting from <strong class="text-amber-300">0.00001 ETH (~$0.03)</strong>, programmatic supply burn down to a strict <strong class="text-amber-300">21,000,000 $OBS Hard Burn Floor</strong>, and smart-contract guaranteed refund protection if Soft Cap is not reached.
-        </p>
-
-        <!-- Key Protocol Metrics -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="obsidian-card p-3.5 rounded-2xl">
-            <span class="text-xs font-mono uppercase text-slate-400 block">Current Supply</span>
-            <span id="liveCurrentSupply" class="text-lg sm:text-xl font-extrabold text-white mt-1 block">120.00M</span>
-            <span class="text-xs font-mono text-amber-300 mt-0.5 block">Genesis: 120M</span>
-          </div>
-
-          <div class="obsidian-card p-3.5 rounded-2xl">
-            <span class="text-xs font-mono uppercase text-slate-400 block">Hard Burn Floor</span>
-            <span class="text-lg sm:text-xl font-extrabold gold-gradient-text mt-1 block">21.00M</span>
-            <span id="burnableRemainingText" class="text-xs font-mono text-emerald-400 mt-0.5 block">99.00M Burnable</span>
-          </div>
-
-          <div class="obsidian-card p-3.5 rounded-2xl">
-            <span class="text-xs font-mono uppercase text-slate-400 block">TGE Unlock</span>
-            <span id="tgeUnlockDisplay" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1 block">100%</span>
-            <span id="vestingDurationDisplay" class="text-xs font-mono text-slate-300 mt-0.5 block">Instant Unlock</span>
-          </div>
-
-          <div class="obsidian-card p-3.5 rounded-2xl">
-            <span class="text-xs font-mono uppercase text-slate-400 block">Investor Shield</span>
-            <span class="text-lg sm:text-xl font-extrabold text-sky-300 mt-1 block">100%</span>
-            <span class="text-xs font-mono text-slate-300 mt-0.5 block">ETH Refundable</span>
-          </div>
-        </div>
-
-        <!-- Dynamic Presale Milestones -->
-        <div class="obsidian-card p-4 rounded-2xl space-y-3 font-mono text-xs">
-          <div class="flex items-center justify-between">
-            <span class="text-amber-300 font-bold">🎯 Dynamic Presale Milestones</span>
-            <span id="milestoneStatusLabel" class="text-emerald-400">Stage 1: Building Toward Soft Cap</span>
-          </div>
-          <div class="grid grid-cols-3 gap-2 text-xs">
-            <div id="milestoneSoftBox" class="p-2.5 rounded-xl bg-obsidian-950/90 border border-white/10">
-              <span class="text-slate-400 block">1. Soft Cap</span>
-              <strong id="milestoneSoftVal" class="text-white block mt-0.5">5.00 ETH</strong>
-              <span class="text-xs text-emerald-400">Unlocks Launch</span>
-            </div>
-            <div id="milestoneMidBox" class="p-2.5 rounded-xl bg-obsidian-950/90 border border-white/10">
-              <span class="text-slate-400 block">2. Mid Cap</span>
-              <strong class="text-white block mt-0.5">14.00 ETH</strong>
-              <span class="text-xs text-sky-300">Triggers 48h Close</span>
-            </div>
-            <div id="milestoneHardBox" class="p-2.5 rounded-xl bg-obsidian-950/90 border border-white/10">
-              <span class="text-slate-400 block">3. Hard Cap</span>
-              <strong id="milestoneHardVal" class="text-white block mt-0.5">20.00 ETH</strong>
-              <span class="text-xs text-amber-300">Instant Sell-Out</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Verified Contract Addresses -->
-        <div class="obsidian-card p-4 rounded-2xl space-y-2.5 text-xs font-mono">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-slate-400 pb-1.5 border-b border-white/10">
-            <span class="uppercase font-bold text-amber-300">Verified Robinhood Chain (4663) Contracts</span>
-            <div class="flex items-center gap-3">
-              <button onclick="addObsTokenToWallet()" class="text-amber-300 hover:underline cursor-pointer">+ Add $OBS to Wallet</button>
-              <a href="https://robinhoodchain.blockscout.com/address/0xe968f7D5D4757109497060213759E97e4e513a17" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Explorer ↗</a>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-slate-400">$OBS Token:</span>
-            <div class="flex items-center gap-2">
-              <span class="text-amber-300 break-all">0xe3A58EeB751aCa0c8f158EcF93328fe94DE909F6</span>
-              <button onclick="copyText('0xe3A58EeB751aCa0c8f158EcF93328fe94DE909F6', 'Token contract copied!')" class="text-slate-400 hover:text-white cursor-pointer">📋</button>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-slate-400">V2 Presale:</span>
-            <div class="flex items-center gap-2">
-              <span class="text-emerald-300 break-all">0xe968f7D5D4757109497060213759E97e4e513a17</span>
-              <button onclick="copyText('0xe968f7D5D4757109497060213759E97e4e513a17', 'Presale contract copied!')" class="text-slate-400 hover:text-white cursor-pointer">📋</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Live On-Chain Buyers & Activity Feed -->
-        <div class="obsidian-card p-5 rounded-2xl space-y-3">
-          <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-              <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-amber-300">Live On-Chain Contributions</h3>
-            </div>
-            <span id="liveFeedCountBadge" class="text-xs font-mono text-slate-400">0 Total Buyers</span>
-          </div>
-          <div id="recentBuyersList" class="space-y-2 text-xs font-mono max-h-48 overflow-y-auto">
-            <div class="text-slate-400 py-2">Syncing on-chain participant list...</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- RIGHT COLUMN: V2 PRESALE BUY & PORTFOLIO TERMINAL (5 Cols) -->
-      <div class="lg:col-span-5 space-y-5">
-        <div class="obsidian-card-gold p-6 rounded-3xl space-y-5">
-
-          <!-- Terminal Header -->
-          <div class="flex items-center justify-between border-b border-amber-500/25 pb-4">
-            <div>
-              <h2 class="font-display text-lg sm:text-xl font-extrabold text-white">$OBS V2 Presale</h2>
-              <div class="flex items-center gap-2 mt-1">
-                <span id="statusBadge" class="text-xs font-mono font-bold text-emerald-400">● Syncing chain...</span>
-              </div>
-            </div>
-            <div class="text-right font-mono">
-              <span class="text-xs uppercase text-slate-400 block">Time Remaining</span>
-              <span id="countdownDisplay" class="text-sm font-extrabold text-amber-300">--d --h --m</span>
-            </div>
-          </div>
-
-          <!-- Rate & Bonus Banner -->
-          <div class="grid grid-cols-2 gap-2.5 bg-obsidian-950/90 p-3 rounded-2xl border border-amber-500/20 font-mono text-xs">
-            <div>
-              <span class="text-xs text-slate-400 block">Exchange Rate</span>
-              <span id="rateDisplay" class="font-bold text-white">1 ETH = 2,430,000 $OBS</span>
-            </div>
-            <div class="text-right">
-              <span class="text-xs text-slate-400 block">Active Bonus</span>
-              <span id="bonusDisplay" class="font-bold text-emerald-400">+0% Early / +2% Ref</span>
-            </div>
-          </div>
-
-          <!-- Progress Bar -->
-          <div class="space-y-2 font-mono">
-            <div class="flex justify-between text-xs">
-              <span class="text-slate-400">Raised: <strong id="raisedDisplay" class="text-white">0.0000 ETH</strong></span>
-              <span class="text-slate-400">Hard Cap: <strong id="hardCapDisplay" class="text-amber-300">20.00 ETH</strong></span>
-            </div>
-            <div class="w-full h-3.5 bg-obsidian-950 rounded-full overflow-hidden border border-amber-500/30 p-0.5">
-              <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-yellow-400 via-yellow-500 to-green-400 transition-all duration-500" style="width: 0%"></div>
-            </div>
-            <div class="flex justify-between text-xs text-slate-400">
-              <span>Soft Cap: <strong id="softCapDisplay" class="text-emerald-400">5.00 ETH</strong></span>
-              <span>Participants: <strong id="buyersCountDisplay" class="text-white">0</strong></span>
-            </div>
-          </div>
-
-          <!-- Buy Input Box -->
-          <div class="space-y-3">
-            <div class="bg-obsidian-950 border border-amber-500/30 rounded-2xl p-3.5 space-y-2.5">
-              <div class="flex justify-between text-xs font-mono text-slate-400">
-                <span>Pay with ETH (Robinhood L2)</span>
-                <span id="ethBalanceDisplay">Balance: 0.0000</span>
-              </div>
-
-              <div class="flex items-center justify-between gap-2">
-                <input id="buyAmountInput" type="number" step="0.0001" placeholder="0.05" oninput="calculateReceive()" class="w-full bg-transparent text-2xl font-mono font-extrabold text-white focus:outline-none" />
-                <span id="usdApproxTag" class="text-xs font-mono text-slate-400 flex-shrink-0">~$150.00</span>
-                <span class="text-xs font-mono font-bold bg-obsidian-850 px-3 py-1.5 rounded-xl text-slate-200 border border-white/10">ETH</span>
-              </div>
-
-              <!-- Quick Preset Buttons -->
-              <div class="grid grid-cols-5 gap-1.5 pt-1 font-mono text-xs">
-                <button onclick="setQuickEth('0.00001')" title="~$0.03 Micro Entry" class="py-1 rounded-lg bg-obsidian-850 text-slate-300 border border-white/10 transition cursor-pointer">$0.03</button>
-                <button onclick="setQuickEth('0.01')" class="py-1 rounded-lg bg-obsidian-850 text-slate-300 border border-white/10 transition cursor-pointer">0.01</button>
-                <button onclick="setQuickEth('0.05')" class="py-1 rounded-lg bg-obsidian-850 text-slate-300 border border-white/10 transition cursor-pointer">0.05</button>
-                <button onclick="setQuickEth('0.1')" class="py-1 rounded-lg bg-obsidian-850 text-slate-300 border border-white/10 transition cursor-pointer">0.10</button>
-                <button onclick="setMaxEth()" class="py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30 font-bold transition cursor-pointer">MAX</button>
-              </div>
-
-              <div class="flex justify-between text-xs font-mono text-slate-400 pt-1.5 border-t border-white/5">
-                <span>Min: <strong id="minBuyDisplay" class="text-slate-200">0.00001 ETH</strong></span>
-                <span>Max: <strong id="maxBuyDisplay" class="text-slate-200">2.0 ETH</strong></span>
-              </div>
-            </div>
-
-            <!-- Active Referrer Indicator -->
-            <div id="activeReferrerBanner" class="hidden px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-mono text-emerald-300 flex items-center justify-between">
-              <span>🎁 Referral Bonus Active:</span>
-              <span id="activeReferrerAddr" class="font-bold">0x0000...0000</span>
-            </div>
-
-            <!-- Receive Preview -->
-            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-obsidian-900/90 border border-white/10 font-mono text-xs">
-              <span class="text-slate-400">You Receive (Est.):</span>
-              <span id="receiveDisplay" class="text-sm sm:text-base font-extrabold gold-gradient-text">0 $OBS</span>
-            </div>
-
-            <button id="buyBtn" onclick="buyTokens()" class="w-full btn-gold py-4 rounded-2xl text-sm sm:text-base uppercase tracking-wide cursor-pointer">
-              Buy $OBS Now
-            </button>
-          </div>
-
-          <!-- User Allocation, VIP Rank, Claim & Refund Box -->
-          <div class="border-t border-amber-500/20 pt-4 space-y-3 font-mono text-xs">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-slate-300 font-sans font-bold">Your V2 Portfolio</span>
-                <span id="investorRankBadge" class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30 text-xs">Unranked</span>
-              </div>
-              <span id="userWalletObsBal" class="text-xs text-amber-300">Wallet: 0 $OBS</span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5 bg-obsidian-950/90 p-3 rounded-2xl border border-white/10">
-              <div>
-                <span class="text-xs text-slate-400 block">Your Contribution</span>
-                <span id="userEthContributed" class="font-bold text-white mt-0.5 block">0.00000 ETH</span>
-              </div>
-              <div class="text-right">
-                <span class="text-xs text-slate-400 block">Allocated $OBS</span>
-                <span id="userObsAllocated" class="font-bold text-amber-300 mt-0.5 block">0 $OBS</span>
-              </div>
-              <div>
-                <span class="text-xs text-slate-400 block">Claimable Now</span>
-                <span id="userObsClaimable" class="font-bold text-emerald-400 mt-0.5 block">0 $OBS</span>
-              </div>
-              <div class="text-right">
-                <span class="text-xs text-slate-400 block">KOL Rewards</span>
-                <span id="userKolRewards" class="font-bold text-sky-300 mt-0.5 block">0 ETH / 0 $OBS</span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2">
-              <button onclick="claimTokens()" class="btn-emerald py-2.5 px-2 rounded-xl text-xs cursor-pointer">
-                Claim $OBS
-              </button>
-              <button onclick="claimKolRewards()" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-obsidian-850 text-amber-300 border border-amber-400/40 transition cursor-pointer">
-                Claim KOL
-              </button>
-              <button onclick="claimRefund()" class="py-2.5 px-2 rounded-xl text-xs font-bold bg-rose-950/60 text-rose-300 border border-rose-500/35 transition cursor-pointer">
-                Refund
-              </button>
-            </div>
-          </div>
-
-          <p id="txStatusText" class="text-center text-xs font-mono text-slate-400"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ON-CHAIN BURN ENGINE & WALLET UTILITY PORTAL -->
-    <section id="burn-portal" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-7 obsidian-card rounded-3xl p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-          <div>
-            <span class="text-xs font-mono uppercase tracking-wider text-rose-400 font-bold">Hyper-Deflationary Engine</span>
-            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white">Live $OBS Burn Portal (21M Floor)</h2>
-          </div>
-          <span id="supplyBurnPctText" class="px-3 py-1 rounded-xl bg-rose-500/15 border border-rose-500/30 text-xs font-mono font-bold text-rose-300">
-            0.00% Burned
-          </span>
-        </div>
-
-        <p class="text-xs sm:text-sm text-slate-300">
-          Every $OBS token burned is permanently removed from circulation on-chain until the immutable <strong class="text-amber-300">21,000,000 $OBS Hard Burn Floor</strong> is reached.
-        </p>
-
-        <div class="space-y-2 font-mono text-xs">
-          <div class="w-full h-3.5 bg-obsidian-950 rounded-full overflow-hidden border border-rose-500/30 p-0.5">
-            <div id="supplyBurnBar" class="h-full rounded-full bg-gradient-to-r from-yellow-400 via-yellow-500 to-red-600 transition-all duration-500" style="width: 3%"></div>
-          </div>
-          <div class="flex justify-between text-xs text-slate-400">
-            <span>120,000,000 Genesis</span>
-            <span id="burnedTotalDisplay" class="text-rose-300 font-bold">0 $OBS Burned</span>
-            <span>21,000,000 Immutable Floor</span>
-          </div>
-        </div>
-
-        <div class="bg-obsidian-950/90 p-4 rounded-2xl border border-rose-500/25 space-y-2.5 font-mono text-xs">
-          <div class="flex justify-between text-slate-400">
-            <span>Burn $OBS Directly From Your Wallet:</span>
-            <span id="burnWalletAvail" class="text-amber-300">Available: 0 $OBS</span>
-          </div>
-          <div class="flex gap-2">
-            <input id="burnAmountInput" type="number" placeholder="Amount of $OBS to burn..." class="field-input text-xs" />
-            <button onclick="burnObsTokens()" class="btn-fire px-5 py-2.5 rounded-xl text-xs flex-shrink-0 cursor-pointer">🔥 Burn $OBS</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick P2P $OBS Transfer & VIP Investor Card -->
-      <div class="lg:col-span-5 obsidian-card rounded-3xl p-6 flex flex-col justify-between space-y-5">
-        <div class="space-y-3">
-          <span class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">Holder Utility</span>
-          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white">Instant $OBS Transfer</h2>
-          <p class="text-xs text-slate-400">Send $OBS tokens directly to any Robinhood Chain wallet address with near-zero L2 gas.</p>
-
-          <div class="space-y-2 font-mono text-xs pt-1">
-            <input id="sendObsToInput" type="text" placeholder="Recipient address (0x...)" class="field-input text-xs" />
-            <div class="flex gap-2">
-              <input id="sendObsAmountInput" type="number" placeholder="Amount ($OBS)" class="field-input text-xs" />
-              <button onclick="transferObsTokens()" class="btn-gold px-5 py-2.5 rounded-xl text-xs flex-shrink-0 cursor-pointer">Send</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-amber-500/25 flex items-center justify-between gap-3">
-          <div>
-            <span class="text-xs font-mono uppercase text-slate-400 block">Your Investor Status</span>
-            <strong id="vipCardTitle" class="text-sm font-display text-amber-300 block mt-0.5">Obsidian Explorer</strong>
-            <span id="vipCardSub" class="text-xs font-mono text-slate-400">Join V2 Presale to unlock VIP rank</span>
-          </div>
-          <button onclick="shareVipCardOnX()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs font-mono font-bold transition flex-shrink-0 cursor-pointer">
-            Flex on 𝕏
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- LEADERBOARD & WALLET INSPECTOR SECTION -->
-    <section id="leaderboard" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-7 obsidian-card rounded-3xl p-6 space-y-4">
-        <div class="flex items-center justify-between border-b border-white/10 pb-3">
-          <div>
-            <span class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">On-Chain Ranking</span>
-            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white">Top V2 Contributors Leaderboard</h2>
-          </div>
-          <span class="text-xs font-mono text-slate-400">Live Contract Data</span>
-        </div>
-
-        <div id="leaderboardList" class="space-y-2.5 font-mono text-xs">
-          <div class="text-slate-400 py-4 text-center">Loading on-chain leaderboard...</div>
-        </div>
-      </div>
-
-      <div class="lg:col-span-5 obsidian-card rounded-3xl p-6 flex flex-col justify-between space-y-4">
-        <div class="space-y-3">
-          <span class="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">Transparency Explorer</span>
-          <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white">Verify Any Wallet</h2>
-          <p class="text-xs text-slate-400">Inspect any wallet's V2 presale contribution, $OBS allocation, and referral volume directly from the smart contract.</p>
-
-          <div class="flex gap-2 pt-1">
-            <input id="lookupWalletInput" type="text" placeholder="Enter wallet address (0x...)" class="field-input text-xs" />
-            <button onclick="inspectAnyWallet()" class="btn-gold px-4 rounded-xl text-xs flex-shrink-0 cursor-pointer">Check</button>
-          </div>
-        </div>
-
-        <div id="lookupWalletResult" class="bg-obsidian-950/90 p-4 rounded-2xl border border-white/10 font-mono text-xs space-y-2">
-          <div class="flex justify-between">
-            <span class="text-slate-400">ETH Contributed:</span>
-            <span id="lookupEthVal" class="text-white font-bold">-</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">$OBS Allocated:</span>
-            <span id="lookupObsVal" class="text-amber-300 font-bold">-</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-400">KOL Referred Volume:</span>
-            <span id="lookupKolVal" class="text-emerald-400 font-bold">-</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- INTERACTIVE ROI & SCARCITY SIMULATOR -->
-    <section id="simulator" class="obsidian-card-gold rounded-3xl p-6 sm:p-8 space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-500/20 pb-4">
-        <div>
-          <span class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">Interactive Calculator</span>
-          <h2 class="font-display text-2xl font-extrabold text-white">$OBS Allocation & Scarcity Simulator</h2>
-        </div>
-        <span class="text-xs font-mono text-slate-400">Based on current V2 contract rate</span>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div class="lg:col-span-6 space-y-4">
-          <div class="space-y-2 font-mono text-xs">
-            <div class="flex justify-between">
-              <span class="text-slate-300">Simulated ETH Contribution:</span>
-              <span id="simEthLabel" class="text-amber-300 font-bold text-sm">0.10 ETH</span>
-            </div>
-            <input id="simEthSlider" type="range" min="0.001" max="2" step="0.005" value="0.10" oninput="updateSimulator()" class="w-full cursor-pointer" />
-            <div class="flex justify-between text-xs text-slate-500">
-              <span>0.001 ETH</span>
-              <span>0.50 ETH</span>
-              <span>1.00 ETH</span>
-              <span>2.00 ETH</span>
-            </div>
-          </div>
-
-          <div class="space-y-2 font-mono text-xs">
-            <div class="flex justify-between">
-              <span class="text-slate-300">Target Post-Burn Price Multiplier:</span>
-              <span id="simMultLabel" class="text-emerald-400 font-bold text-sm">5x</span>
-            </div>
-            <input id="simMultSlider" type="range" min="1" max="50" step="1" value="5" oninput="updateSimulator()" class="w-full cursor-pointer" />
-            <div class="flex justify-between text-xs text-slate-500">
-              <span>1x (Presale)</span>
-              <span>10x</span>
-              <span>25x</span>
-              <span>50x (21M Floor Target)</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-6 grid grid-cols-2 gap-3 font-mono">
-          <div class="bg-obsidian-950/90 p-4 rounded-2xl border border-white/10">
-            <span class="text-xs text-slate-400 block">Base $OBS Tokens</span>
-            <span id="simBaseTokens" class="text-lg sm:text-xl font-extrabold text-white mt-1 block">243,000</span>
-            <span class="text-xs text-slate-400 mt-0.5 block">Without referral</span>
-          </div>
-          <div class="bg-obsidian-950/90 p-4 rounded-2xl border border-emerald-500/30">
-            <span class="text-xs text-slate-400 block">With Referral Bonus</span>
-            <span id="simBonusTokens" class="text-lg sm:text-xl font-extrabold text-emerald-400 mt-1 block">247,860</span>
-            <span class="text-xs text-emerald-300 mt-0.5 block">+Extra $OBS included</span>
-          </div>
-          <div class="bg-obsidian-950/90 p-4 rounded-2xl border border-amber-500/30 col-span-2 flex items-center justify-between">
-            <div>
-              <span class="text-xs text-slate-400 block">Projected ETH Value at Selected Multiplier</span>
-              <span id="simProjectedEth" class="text-xl sm:text-2xl font-extrabold gold-gradient-text mt-0.5 block">0.5100 ETH</span>
-            </div>
-            <button onclick="applySimulatorToBuy()" class="btn-gold px-4 py-2.5 rounded-xl text-xs cursor-pointer">Use Amount ↑</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- DEDICATED KOL & REFERRAL DASHBOARD SECTION -->
-    <section id="kol-hub" class="obsidian-card rounded-3xl p-6 sm:p-8 space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
-        <div>
-          <span class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">On-Chain Partner Engine</span>
-          <h2 class="font-display text-2xl font-extrabold text-white mt-0.5">KOL & Community Referral Hub</h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">Share your unique link. Earn instant on-chain ETH & $OBS commissions, while your referred buyers receive extra bonus tokens.</p>
-        </div>
-        <span id="refRatesBadge" class="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-400/30 text-xs font-mono font-bold text-amber-300">
-          5% ETH + 5% $OBS Commission
-        </span>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div class="lg:col-span-6 space-y-2.5">
-          <label class="text-xs font-mono text-slate-300 block">Your Personal Referral URL:</label>
-          <div class="flex flex-wrap sm:flex-nowrap gap-2">
-            <input id="refLinkInput" type="text" readonly value="Connect wallet to generate your referral link..." class="field-input text-xs text-amber-200" />
-            <button onclick="copyRefLink()" class="btn-gold px-4 py-2.5 rounded-xl text-xs flex-shrink-0 cursor-pointer">Copy</button>
-            <button onclick="shareRefOnX()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-obsidian-850 text-white border border-white/20 flex-shrink-0 cursor-pointer">Share on 𝕏</button>
-          </div>
-        </div>
-
-        <div class="lg:col-span-6 grid grid-cols-3 gap-3 font-mono">
-          <div class="bg-obsidian-950/90 p-3.5 rounded-2xl border border-white/10">
-            <span class="text-xs text-slate-400 block">Referred Volume</span>
-            <span id="kolVolumeStat" class="text-base font-extrabold text-white mt-1 block">0.0000 ETH</span>
-          </div>
-          <div class="bg-obsidian-950/90 p-3.5 rounded-2xl border border-white/10">
-            <span class="text-xs text-slate-400 block">Referred Tx Count</span>
-            <span id="kolCountStat" class="text-base font-extrabold text-amber-300 mt-1 block">0</span>
-          </div>
-          <div class="bg-obsidian-950/90 p-3.5 rounded-2xl border border-white/10">
-            <span class="text-xs text-slate-400 block">Your Active Tier</span>
-            <span id="kolTierStat" class="text-sm font-extrabold text-emerald-400 mt-1 block">5% / 5%</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TOKENOMICS & ROADMAP SECTION -->
-    <section id="tokenomics" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-6 obsidian-card rounded-3xl p-6 space-y-4">
-        <span class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">Deflationary Economics</span>
-        <h2 class="font-display text-2xl font-extrabold text-white">$OBS Tokenomics Architecture</h2>
-        <p class="text-xs sm:text-sm text-slate-400">Built with an immutable smart contract burn floor so total circulating supply systematically contracts from 120,000,000 down to 21,000,000 $OBS.</p>
-
-        <div class="space-y-3 font-mono text-xs pt-2">
-          <div>
-            <div class="flex justify-between mb-1">
-              <span class="text-slate-300">V2 Presale & KOL Pool</span>
-              <span class="text-amber-300 font-bold">40.5% (48,600,000 $OBS)</span>
-            </div>
-            <div class="w-full h-2 bg-obsidian-950 rounded-full overflow-hidden"><div class="h-full bg-yellow-400" style="width: 40.5%"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between mb-1">
-              <span class="text-slate-300">DEX Liquidity & Market Making</span>
-              <span class="text-emerald-400 font-bold">34.5% (41,400,000 $OBS)</span>
-            </div>
-            <div class="w-full h-2 bg-obsidian-950 rounded-full overflow-hidden"><div class="h-full bg-green-400" style="width: 34.5%"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between mb-1">
-              <span class="text-slate-300">Ecosystem Staking & Rewards</span>
-              <span class="text-sky-400 font-bold">15.0% (18,000,000 $OBS)</span>
-            </div>
-            <div class="w-full h-2 bg-obsidian-950 rounded-full overflow-hidden"><div class="h-full bg-blue-400" style="width: 15%"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between mb-1">
-              <span class="text-slate-300">Protocol Treasury & Partnerships</span>
-              <span class="text-purple-400 font-bold">10.0% (12,000,000 $OBS)</span>
-            </div>
-            <div class="w-full h-2 bg-obsidian-950 rounded-full overflow-hidden"><div class="h-full bg-purple-400" style="width: 10%"></div></div>
-          </div>
-        </div>
-      </div>
-
-      <div id="roadmap" class="lg:col-span-6 obsidian-card rounded-3xl p-6 space-y-4">
-        <span class="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">Execution Timeline</span>
-        <h2 class="font-display text-2xl font-extrabold text-white">OBSIDION Roadmap</h2>
-
-        <div class="space-y-3 text-xs">
-          <div class="p-3.5 rounded-2xl bg-obsidian-950/90 border border-emerald-500/30">
-            <div class="flex items-center justify-between font-mono">
-              <span class="font-bold text-emerald-400">PHASE 1 — ACTIVE NOW</span>
-              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">LIVE</span>
-            </div>
-            <p class="text-slate-300 mt-1">Deployment of $OBS & V2 Presale contracts on Robinhood Chain (4663), On-Chain KOL referral engine launch, and community onboarding.</p>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-obsidian-950/90 border border-amber-500/25">
-            <div class="flex items-center justify-between font-mono">
-              <span class="font-bold text-amber-300">PHASE 2 — TGE & DEX LISTING</span>
-              <span class="text-slate-400">NEXT</span>
-            </div>
-            <p class="text-slate-300 mt-1">Presale finalization, automatic burn of unsold presale supply, DEX liquidity pool creation & lock, and instant investor token claim.</p>
-          </div>
-
-          <div class="p-3.5 rounded-2xl bg-obsidian-950/90 border border-white/10">
-            <div class="flex items-center justify-between font-mono">
-              <span class="font-bold text-slate-200">PHASE 3 — DEFI YIELD & BURN ACCELERATION</span>
-              <span class="text-slate-400">UPCOMING</span>
-            </div>
-            <p class="text-slate-300 mt-1">Single-sided $OBS staking vaults, protocol revenue buyback-and-burn cycles toward the 21M floor, and cross-chain liquidity bridges.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FAQ SECTION -->
-    <section id="faq" class="obsidian-card rounded-3xl p-6 sm:p-8 space-y-4">
-      <h2 class="font-display text-2xl font-extrabold text-white">Frequently Asked Questions</h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-        <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-white/10 space-y-1.5">
-          <h3 class="font-bold text-amber-300">How do I get ETH onto Robinhood Chain (4663)?</h3>
-          <p class="text-slate-400">Click the "Bridge" button at the top of the page to transfer ETH from Arbitrum or Ethereum Mainnet to Robinhood Chain in ~15 seconds for under $0.25 using Relay.</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-white/10 space-y-1.5">
-          <h3 class="font-bold text-amber-300">What happens if Soft Cap is not reached?</h3>
-          <p class="text-slate-400">Our smart contract enforces an automated Refund Shield. If Soft Cap is missed when the timer ends, every contributor can withdraw 100% of their ETH via the "Refund" button.</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-white/10 space-y-1.5">
-          <h3 class="font-bold text-amber-300">When can I claim my $OBS tokens?</h3>
-          <p class="text-slate-400">Immediately once the presale reaches its goal and is finalized, you can click "Claim $OBS" in your V2 Portfolio panel to transfer tokens directly to your wallet.</p>
-        </div>
-        <div class="p-4 rounded-2xl bg-obsidian-950/90 border border-white/10 space-y-1.5">
-          <h3 class="font-bold text-amber-300">How does the 21M Hard Burn Floor work?</h3>
-          <p class="text-slate-400">The $OBS ERC-20 contract tracks total supply on-chain and allows token burns down to an immutable floor of 21,000,000 $OBS—guaranteeing permanent scarcity.</p>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- FOOTER -->
-  <footer class="border-t border-amber-500/15 bg-obsidian-950/80 py-6 px-4 text-center text-xs font-mono text-slate-400">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <span>OBSIDION ($OBS) • Scarcity-Engineered DeFi on Robinhood Chain (L2)</span>
-      <div class="flex items-center gap-4">
-        <a href="https://x.com/ObsidionT" target="_blank" rel="noopener noreferrer" class="text-amber-300 hover:underline">X (@ObsidionT)</a>
-        <a href="https://robinhoodchain.blockscout.com/address/0xe968f7D5D4757109497060213759E97e4e513a17" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">Presale Contract</a>
-      </div>
-    </div>
-  </footer>
-
-  <!-- FAST BRIDGE MODAL -->
-  <div id="bridgeModal" class="fixed inset-0 z-50 hidden bg-black bg-opacity-80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="obsidian-card-gold max-w-md w-full rounded-3xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-amber-500/20 pb-3">
-        <h3 class="font-display text-lg font-extrabold text-white">🌉 Fast Bridge to Robinhood Chain</h3>
-        <button onclick="closeBridgeModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer">✕</button>
-      </div>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        Transfer ETH from <strong>Arbitrum One</strong> or <strong>Ethereum</strong> to <strong>Robinhood Chain (4663)</strong> in ~15 seconds for ~$0.20 gas:
-      </p>
-      <div class="space-y-2 text-xs font-mono">
-        <a href="https://relay.link" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-2xl bg-obsidian-950 border border-emerald-500/40 transition">
-          <div>
-            <strong class="text-emerald-400 block">1. Relay Bridge (Fastest & Cheapest)</strong>
-            <span class="text-xs text-slate-400">~10-15 sec • ~$0.15 fee</span>
-          </div>
-          <span class="text-emerald-300">Open ↗</span>
-        </a>
-        <a href="https://www.orbiter.finance" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3.5 rounded-2xl bg-obsidian-950 border border-white/15 transition">
-          <div>
-            <strong class="text-amber-300 block">2. Orbiter Finance</strong>
-            <span class="text-xs text-slate-400">L2-to-L2 Liquidity Bridge</span>
-          </div>
-          <span class="text-amber-300">Open ↗</span>
-        </a>
-      </div>
-      <button onclick="switchOrAddRobinhoodChain(); closeBridgeModal();" class="w-full btn-gold py-3 rounded-xl text-xs uppercase cursor-pointer">
-        Add / Switch to Robinhood Chain in Wallet
-      </button>
-    </div>
+  <div style="margin-top:12px">
+    <label for="cAddrs">Canlı mod: ek Solana token adresleri (isteğe bağlı, satır veya virgülle)</label>
+    <textarea id="cAddrs" rows="3" placeholder="Solana kontrat adresi, her satıra bir tane"></textarea>
   </div>
+  <p class="muted small">Veri kaynağı ve başlangıç bakiyesi <em>Sıfırla</em> ile uygulanır. Stop, trailing ve maliyet ayarları anında geçerlidir.</p>
+</div>
 
-  <!-- FLOATING TOAST (RIGHT) -->
-  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm obsidian-card-gold rounded-2xl p-4 shadow-2xl">
-    <div class="flex items-start gap-3">
-      <span id="toastIcon" class="text-xl">⚡</span>
-      <div>
-        <h4 id="toastTitle" class="text-xs sm:text-sm font-extrabold text-white">Notification</h4>
-        <p id="toastMessage" class="text-xs text-slate-300 mt-0.5"></p>
-      </div>
-    </div>
-  </div>
+<div class="row">
+  <button id="btnRun" class="primary">▶ Otomatik çalıştır</button>
+  <button id="btnStep">⏭ Bir adım</button>
+  <button id="btnReset" class="danger">↺ Sıfırla</button>
+</div>
+<div id="status" class="status"></div>
+<div id="modeNote" class="card modebox"></div>
 
-  <!-- LIVE RECENT BUY ALERT (LEFT) -->
-  <div id="liveBuyAlertBox" class="fixed bottom-5 left-5 z-40 hidden max-w-xs obsidian-card rounded-2xl p-3.5 border-emerald-500/40 shadow-2xl">
-    <div class="flex items-center gap-2.5 text-xs font-mono">
-      <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-ping flex-shrink-0"></span>
-      <div>
-        <span class="text-emerald-400 font-bold block">Latest V2 Allocation</span>
-        <span id="liveBuyAlertText" class="text-slate-300 text-xs">0x... joined with ETH</span>
-      </div>
-    </div>
-  </div>
+<div class="kpis">
+  <div class="kpi"><div class="k">Nakit</div><div class="v" id="kCash">—</div></div>
+  <div class="kpi"><div class="k">Toplam değer</div><div class="v" id="kEq">—</div></div>
+  <div class="kpi"><div class="k">Getiri</div><div class="v" id="kRet">—</div></div>
+  <div class="kpi"><div class="k">Açık pozisyon</div><div class="v" id="kOpen">—</div></div>
+  <div class="kpi"><div class="k">Kapanan işlem</div><div class="v" id="kClosed">—</div></div>
+  <div class="kpi"><div class="k">Kazanma oranı</div><div class="v" id="kWin">—</div></div>
+</div>
 
-  <script>
-    const PRESALE_ADDRESS = "0xe968f7D5D4757109497060213759E97e4e513a17";
-    const OBS_TOKEN_ADDRESS = "0xe3A58EeB751aCa0c8f158EcF93328fe94DE909F6";
-    const ROBINHOOD_CHAIN_ID_HEX = "0x1237"; // 4663
-    const ROBINHOOD_RPC_URLS = [
-      "https://rpc.testnet.chain.robinhood.com",
-      "https://rpc.robinhoodchain.com"
-    ];
+<svg id="chart" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+<p class="muted small">Grafik: toplam değer (mavi). Kesikli çizgi başlangıç bakiyesi.</p>
 
-    const TOKEN_ABI = [
-      "function balanceOf(address account) external view returns (uint256)",
-      "function totalSupply() external view returns (uint256)",
-      "function remainingBurnableSupply() external view returns (uint256)",
-      "function burn(uint256 amount) external",
-      "function transfer(address to, uint256 value) external returns (bool)"
-    ];
+<div class="row">
+  <select id="buySel" aria-label="Manuel alım için token"></select>
+  <button id="btnBuy">Al (pozisyon oranı kadar)</button>
+</div>
 
-    const PRESALE_PUBLIC_ABI = [
-      "function buyTokens() external payable",
-      "function buyTokensWithRef(address referrer) external payable",
-      "function claimTokens() external",
-      "function claimKolRewards() external",
-      "function claimRefund() external",
-      "function getBuyers() external view returns (address[])",
-      "function contributions(address) external view returns (uint256)",
-      "function obsAllocated(address) external view returns (uint256)",
-      "function claimableTokensOf(address user) external view returns (uint256)",
-      "function claimableKolRewardsOf(address kol) external view returns (uint256 ethReward, uint256 obsReward)",
-      "function kolReferredVolume(address) external view returns (uint256)",
-      "function kolReferralCount(address) external view returns (uint256)",
-      "function getActiveKolRates(address _kol) external view returns (uint256 ethBps, uint256 tokenBps)",
-      "function getPresaleSummary() external view returns (tuple(uint256 totalRaised, uint256 totalTokensAllocated, uint256 contractTokenBalance, uint256 remainingTokensAvailable, uint256 rate, uint256 softCap, uint256 hardCap, uint256 minBuy, uint256 maxBuy, uint256 earlyBirdBonusBps, uint256 referralEthBps, uint256 referralTokenBps, uint256 buyerBonusBps, uint256 tgeUnlockBps, uint256 vestingDuration, uint256 startTime, uint256 endTime, uint256 timeRemaining, uint256 buyersCount, bool presaleStarted, bool paused, bool finalized, bool cancelled, bool refundOpen, bool canFinalize))"
-    ];
+<p class="sub">Açık pozisyonlar</p>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Token</th><th>Giriş</th><th>Şimdi</th><th>K/Z</th><th>Stop</th><th>Tutar</th><th></th></tr></thead>
+  <tbody id="posBody"></tbody>
+</table>
+</div>
 
-    let walletProvider = null;
-    let signer = null;
-    let userAddress = null;
-    let activeRate = 2430000n;
-    let activeEarlyBps = 0n;
-    let activeBuyerBonusBps = 200n;
-    let userEthBalWei = 0n;
-    let countdownSeconds = 0;
+<p class="sub">İzlenen tokenler ve filtre durumu</p>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Token</th><th>Fiyat</th><th>Likidite</th><th>Kaynak</th><th>Durum</th></tr></thead>
+  <tbody id="tokBody"></tbody>
+</table>
+</div>
 
-    function getReferrerFromURL() {
-      const params = new URLSearchParams(window.location.search);
-      const ref = params.get("ref");
-      return (ref && ethers.isAddress(ref)) ? ref : ethers.ZeroAddress;
+<p class="sub">İşlem günlüğü (Logger)</p>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Saat</th><th>Tür</th><th>Token</th><th>Fiyat</th><th>Tutar</th><th>K/Z</th><th>Neden</th></tr></thead>
+  <tbody id="logBody"></tbody>
+</table>
+</div>
+
+<div class="card">
+  <h3>Bu simülatörü nasıl okumalısın</h3>
+  <ul>
+    <li><strong>Canlı modda</strong> token isimleri, fiyatlar ve likidite DexScreener'dan gelir. Ama alım-satım gerçek değildir ve sonuçlar birkaç saatlik bir çalışmada anlamlı olmaz.</li>
+    <li><strong>Otomatik girişler rastgele seçim</strong> yapar. Analyst modülü yoktur, bu yüzden sonuçlar bir stratejiyi değerlendirmez.</li>
+    <li><strong>Sabit %1 maliyet</strong> gerçek kaymayı (slippage) yansıtmaz. Sığ havuzlarda gerçek kayıp çok daha büyük olabilir; bu yüzden simülasyon gerçek işlemden daha iyi görünebilir.</li>
+    <li><strong>Canlı listede</strong> tokenler yeni profil güncellemeleri ve elle eklenen adreslerden gelir. Sniper botların izlediği yeni havuzların birebir aynısı değildir.</li>
+    <li><strong>Demo modda</strong> tokenler ve fiyatlar uydurulmuştur. Yalnızca stop, trailing ve maliyet mekaniğini görmek içindir.</li>
+    <li>Bu sayfadaki sonuçlar performans kanıtı olarak paylaşılmamalıdır.</li>
+    <li>Fiyatlar yalnızca bu sekme açıkken güncellenir. Tarayıcıdan canlı veri çekilemezse "veri alınamadı" mesajı görünür ve o turda işlem yapılmaz.</li>
+  </ul>
+</div>
+
+<h2>Kaynaklar</h2>
+<ul>
+  <li><a href="https://www.soliduslabs.com/reports/solana-rug-pulls-pump-dumps-crypto-compliance" target="_blank" rel="noopener">Solidus Labs: 2025 Rug Pull Raporu</a></li>
+  <li><a href="https://arxiv.org/abs/2507.01963" target="_blank" rel="noopener">arXiv:2507.01963: Memecoin ekosistemindeki piyasa manipülasyonları</a></li>
+  <li><a href="https://arxiv.org/abs/2601.08641" target="_blank" rel="noopener">arXiv:2601.08641: Memecoin copy trading için çok ajanlı yaklaşım</a></li>
+  <li><a href="https://github.com/tradeonmeta/pumpfun-sniper" target="_blank" rel="noopener">tradeonmeta/pumpfun-sniper</a></li>
+  <li><a href="https://github.com/thougi/sol-sniper-bot" target="_blank" rel="noopener">thougi/sol-sniper-bot</a></li>
+  <li><a href="https://github.com/Solara-Snipe-Bot/Solara-Snipe-Bot" target="_blank" rel="noopener">Solara-Snipe-Bot</a></li>
+  <li><a href="https://docs.dexscreener.com/api/reference" target="_blank" rel="noopener">DexScreener API dokümantasyonu</a></li>
+</ul>
+
+<footer>
+  Bu sayfa yalnızca bilgilendirme ve sanal bakiye ile deneme amaçlıdır. Yatırım, hukuk veya vergi tavsiyesi değildir.
+</footer>
+
+</main>
+
+<script>
+(function () {
+  const KEY = 'memecoin-paper-v2';
+  const DS = 'https://api.dexscreener.com';
+  const TICK_MS = 5000;
+  const DISCOVER_MS = 5 * 60 * 1000;
+  const WATCH_CAP = 40;
+  const SOL_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ESC[ch]);
+  const $ = id => document.getElementById(id);
+  const fmtMoney = n => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtPct = n => (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+  const fmtPrice = p => (p == null ? '—' : Number(p).toPrecision(3));
+  const ORIGIN_LABEL = { discovered: 'Yeni profil', manual: 'Elle eklendi', demo: 'Demo' };
+
+  let S = null;
+  let timer = null;
+  let busy = false;
+
+  function parseSolAddrs(str) {
+    return [...new Set(String(str || '').split(/[\s,;]+/).filter(s => SOL_RE.test(s)))];
+  }
+
+  function readCfg() {
+    const n = id => parseFloat($(id).value) || 0;
+    return {
+      startBal: n('cStart'),
+      posPct: n('cPos'),
+      stopPct: n('cStop'),
+      trailAct: n('cTrailAct'),
+      trailDist: n('cTrailDist'),
+      feePct: n('cFee'),
+      maxPos: Math.max(1, Math.round(n('cMaxPos'))),
+      minLiq: n('cMinLiq'),
+      source: $('cSource').value,
+      addrs: $('cAddrs').value
+    };
+  }
+
+  function setStatus(msg) { $('status').textContent = msg; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function load() { try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+
+  function held(tokenId) { return S.positions.some(p => p.tokenId === tokenId); }
+  function tokById(id) { return S.tokens.find(t => t.id === id); }
+
+  function newDemoToken() {
+    S.demoCounter++;
+    return {
+      id: 'd' + S.seq++,
+      symbol: 'DEMO-' + String(S.demoCounter).padStart(2, '0'),
+      name: '',
+      address: null,
+      origin: 'demo',
+      price: Math.pow(10, -6 + Math.random() * 3),
+      liq: 5000 + Math.random() * 195000,
+      rugged: false,
+      stale: false
+    };
+  }
+
+  function newLiveToken(addr, origin) {
+    return {
+      id: 'x' + S.seq++,
+      symbol: addr.slice(0, 6) + '…',
+      name: '',
+      address: addr,
+      origin: origin,
+      price: null,
+      liq: 0,
+      rugged: false,
+      stale: true
+    };
+  }
+
+  function fresh(c) {
+    S = {
+      source: c.source,
+      startBal: c.startBal,
+      cash: c.startBal,
+      tokens: [],
+      positions: [],
+      trades: [],
+      eq: [c.startBal],
+      seq: 1,
+      demoCounter: 0,
+      lastUpdate: null,
+      lastDiscover: 0,
+      note: ''
+    };
+    if (c.source === 'demo') {
+      for (let i = 0; i < 8; i++) S.tokens.push(newDemoToken());
+    } else {
+      for (const a of parseSolAddrs(c.addrs)) S.tokens.push(newLiveToken(a, 'manual'));
     }
+    return S;
+  }
 
-    function withTimeout(promise, ms = 2500) {
-      return Promise.race([
-        promise,
-        new Promise((_, reject) => setTimeout(() => reject(new Error("RPC Timeout")), ms))
-      ]);
-    }
+  function pushTrade(o) {
+    S.trades.unshift(Object.assign({ t: Date.now() }, o));
+    if (S.trades.length > 200) S.trades.length = 200;
+  }
 
-    async function getBestReadProvider() {
-      if (walletProvider) return walletProvider;
-      if (window.ethereum) {
-        try {
-          const browserProv = new ethers.BrowserProvider(window.ethereum);
-          const net = await withTimeout(browserProv.getNetwork(), 1500);
-          if (Number(net.chainId) === 4663) return browserProv;
-        } catch (e) {}
+  function equity() {
+    return S.cash + S.positions.reduce((sum, p) => {
+      const t = tokById(p.tokenId);
+      return sum + p.qty * (t && t.price != null ? t.price : p.entry);
+    }, 0);
+  }
+
+  // Demo: sahte fiyatlar, yalnızca mekanik testi için
+  function updateDemo() {
+    for (const t of S.tokens) {
+      if (t.rugged) { t.price *= 0.97; continue; }
+      if (Math.random() < 0.003) {
+        t.rugged = true;
+        t.price *= 0.05;
+        pushTrade({ side: 'OLAY', symbol: t.symbol, price: t.price, amount: null, pnl: null, reason: 'Likidite çekildi (demo rug)' });
+        continue;
       }
-      for (const url of ROBINHOOD_RPC_URLS) {
-        try {
-          const p = new ethers.JsonRpcProvider(url);
-          const code = await withTimeout(p.getCode(PRESALE_ADDRESS), 2500);
-          if (code && code !== "0x") return p;
-        } catch (e) {}
-      }
-      return new ethers.JsonRpcProvider(ROBINHOOD_RPC_URLS[0]);
+      t.price *= Math.exp((Math.random() * 2 - 1) * 0.15);
+      t.liq = Math.max(1000, t.liq * (1 + (Math.random() * 2 - 1) * 0.05));
     }
+    S.tokens = S.tokens.filter(t => !t.rugged || held(t.id));
+    while (S.tokens.filter(t => !t.rugged).length < 8) S.tokens.push(newDemoToken());
+  }
 
-    window.addEventListener("DOMContentLoaded", async () => {
-      if (typeof ethers === "undefined") {
-        await new Promise(r => setTimeout(r, 300));
-      }
-
-      const ref = getReferrerFromURL();
-      if (ref !== ethers.ZeroAddress) {
-        document.getElementById("activeReferrerBanner").classList.remove("hidden");
-        document.getElementById("activeReferrerAddr").textContent = `${ref.slice(0, 6)}...${ref.slice(-4)}`;
-      }
-
-      if (window.ethereum) {
-        try {
-          const accounts = await window.ethereum.request({ method: "eth_accounts" });
-          if (accounts && accounts.length > 0) {
-            walletProvider = new ethers.BrowserProvider(window.ethereum);
-            signer = await walletProvider.getSigner();
-            userAddress = await signer.getAddress();
-            updateConnectedUI();
-          }
-        } catch (e) {}
-      }
-
-      updateSimulator();
-      await loadReadOnlySummary();
-
-      setInterval(() => loadReadOnlySummary(), 15000);
-      setInterval(() => {
-        if (countdownSeconds > 0) {
-          countdownSeconds--;
-          renderCountdown(countdownSeconds);
-        }
-      }, 1000);
-    });
-
-    function updateConnectedUI() {
-      if (!userAddress) return;
-      document.getElementById("connectBtnText").textContent = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
-      document.getElementById("networkDot").className = "w-2 h-2 rounded-full bg-green-400 animate-ping";
-      document.getElementById("refLinkInput").value = `${window.location.origin}${window.location.pathname}?ref=${userAddress}`;
+  // Canlı: yeni güncellenen Solana profillerinden token listesi
+  async function discover() {
+    const res = await fetch(DS + '/token-profiles/latest/v1');
+    if (!res.ok) throw new Error('profil listesi yanıt kodu ' + res.status);
+    const items = await res.json();
+    const sol = [...new Set((Array.isArray(items) ? items : [])
+      .filter(x => x && x.chainId === 'solana' && SOL_RE.test(x.tokenAddress || ''))
+      .map(x => x.tokenAddress))];
+    S.tokens = S.tokens.filter(t => held(t.id) || t.origin === 'manual');
+    for (const a of sol) {
+      if (S.tokens.length >= WATCH_CAP) break;
+      if (!S.tokens.some(t => t.address === a)) S.tokens.push(newLiveToken(a, 'discovered'));
     }
+  }
 
-    async function manualRefresh() {
-      showToast("🔄", "Syncing...", "Refreshing on-chain presale data...");
-      await loadReadOnlySummary();
-    }
-
-    function computeInvestorRank(ethFloat) {
-      if (ethFloat >= 1.0) return "👑 Obsidian Sovereign Whale";
-      if (ethFloat >= 0.25) return "⚔️ Aurelia Knight";
-      if (ethFloat >= 0.05) return "🛡️ Shadow Holder";
-      if (ethFloat > 0) return "⚡ Obsidian Spark";
-      return "Obsidian Explorer";
-    }
-
-    async function loadReadOnlySummary() {
+  async function updateLive(c) {
+    const now = Date.now();
+    if (now - S.lastDiscover > DISCOVER_MS) {
+      S.lastDiscover = now;
       try {
-        const readProvider = await getBestReadProvider();
-        const presale = new ethers.Contract(PRESALE_ADDRESS, PRESALE_PUBLIC_ABI, readProvider);
-        const token = new ethers.Contract(OBS_TOKEN_ADDRESS, TOKEN_ABI, readProvider);
+        await discover();
+        S.note = '';
+      } catch (e) {
+        S.note = 'Yeni profil listesi alınamadı (' + e.message + '); mevcut liste kullanılıyor.';
+      }
+    }
 
-        const [s, totalSupplyWei, burnableWei] = await Promise.all([
-          withTimeout(presale.getPresaleSummary(), 4000),
-          withTimeout(token.totalSupply(), 3000).catch(() => ethers.parseUnits("120000000", 18)),
-          withTimeout(token.remainingBurnableSupply(), 3000).catch(() => ethers.parseUnits("99000000", 18))
-        ]);
+    const manual = parseSolAddrs(c.addrs);
+    S.tokens = S.tokens.filter(t => held(t.id) || t.origin === 'discovered' || manual.includes(t.address));
+    for (const a of manual) {
+      if (!S.tokens.some(t => t.address === a)) S.tokens.push(newLiveToken(a, 'manual'));
+    }
 
-        activeRate = s.rate;
-        activeEarlyBps = s.earlyBirdBonusBps;
-        activeBuyerBonusBps = s.buyerBonusBps;
-        countdownSeconds = Number(s.timeRemaining);
-        renderCountdown(countdownSeconds);
-        updateSimulator();
+    if (!S.tokens.length) throw new Error('izlenecek token yok (profil listesi boş ve adres girilmemiş)');
 
-        const curSupplyNum = Number(ethers.formatUnits(totalSupplyWei, 18));
-        const burnableNum = Number(ethers.formatUnits(burnableWei, 18));
-        const burnedSoFar = Math.max(0, 120000000 - curSupplyNum);
-        const burnProgressPct = Math.min(100, (burnedSoFar / 99000000) * 100);
-
-        document.getElementById("liveCurrentSupply").textContent = `${(curSupplyNum / 1e6).toFixed(2)}M`;
-        document.getElementById("burnableRemainingText").textContent = `${(burnableNum / 1e6).toFixed(2)}M Burnable`;
-        document.getElementById("supplyBurnPctText").textContent = `${burnProgressPct.toFixed(2)}% Burned`;
-        document.getElementById("burnedTotalDisplay").textContent = `${burnedSoFar.toLocaleString("en-US", { maximumFractionDigits: 0 })} $OBS Burned`;
-        document.getElementById("supplyBurnBar").style.width = `${Math.max(3, burnProgressPct)}%`;
-
-        document.getElementById("rateDisplay").textContent = `1 ETH = ${Number(s.rate).toLocaleString("en-US")} $OBS`;
-        const earlyPct = Number(s.earlyBirdBonusBps) / 100;
-        const buyerPct = Number(s.buyerBonusBps) / 100;
-        document.getElementById("bonusDisplay").textContent = `+${earlyPct}% Early / +${buyerPct}% Ref`;
-
-        const refEthPct = Number(s.referralEthBps) / 100;
-        const refObsPct = Number(s.referralTokenBps) / 100;
-        document.getElementById("refRatesBadge").textContent = `${refEthPct}% ETH + ${refObsPct}% $OBS Commission`;
-
-        const raisedFloat = Number(ethers.formatEther(s.totalRaised));
-        const softFloat = Number(ethers.formatEther(s.softCap));
-        const hardFloat = Number(ethers.formatEther(s.hardCap));
-
-        document.getElementById("raisedDisplay").textContent = `${raisedFloat.toFixed(5)} ETH`;
-        document.getElementById("tickerRaised").textContent = `Raised: ${raisedFloat.toFixed(5)} ETH`;
-        document.getElementById("hardCapDisplay").textContent = `${hardFloat.toFixed(2)} ETH`;
-        document.getElementById("softCapDisplay").textContent = `${softFloat.toFixed(2)} ETH`;
-        document.getElementById("milestoneSoftVal").textContent = `${softFloat.toFixed(2)} ETH`;
-        document.getElementById("milestoneHardVal").textContent = `${hardFloat.toFixed(2)} ETH`;
-        document.getElementById("minBuyDisplay").textContent = `${ethers.formatEther(s.minBuy)} ETH`;
-        document.getElementById("maxBuyDisplay").textContent = `${ethers.formatEther(s.maxBuy)} ETH`;
-        document.getElementById("buyersCountDisplay").textContent = s.buyersCount.toString();
-        document.getElementById("tickerBuyers").textContent = `Buyers: ${s.buyersCount.toString()}`;
-        document.getElementById("liveFeedCountBadge").textContent = `${s.buyersCount.toString()} Total Buyers`;
-
-        if (raisedFloat >= softFloat) {
-          document.getElementById("milestoneSoftBox").className = "p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/50";
-          document.getElementById("milestoneStatusLabel").textContent = "Soft Cap Reached! Presale Guaranteed ✓";
-        }
-        if (raisedFloat >= 14.0) {
-          document.getElementById("milestoneMidBox").className = "p-2.5 rounded-xl bg-sky-500/15 border border-sky-400/50";
-          document.getElementById("milestoneStatusLabel").textContent = "Mid-Cap Triggered! 48h Fast Close Active";
-        }
-        if (raisedFloat >= hardFloat && hardFloat > 0) {
-          document.getElementById("milestoneHardBox").className = "p-2.5 rounded-xl bg-amber-500/20 border border-amber-400/60";
-          document.getElementById("milestoneStatusLabel").textContent = "Hard Cap Sold Out!";
-        }
-
-        const tgePct = Number(s.tgeUnlockBps) / 100;
-        const vestDays = Math.round(Number(s.vestingDuration) / 86400);
-        document.getElementById("tgeUnlockDisplay").textContent = `${tgePct}%`;
-        document.getElementById("vestingDurationDisplay").textContent = vestDays === 0 ? "Instant Unlock" : `${vestDays}d Linear`;
-
-        const pct = s.hardCap > 0n ? Number((s.totalRaised * 10000n) / s.hardCap) / 100 : 0;
-        document.getElementById("progressBar").style.width = `${Math.min(pct, 100)}%`;
-
-        const statusEl = document.getElementById("statusBadge");
-        if (s.finalized) {
-          statusEl.textContent = "● Presale Finalized — Claim Live";
-          statusEl.className = "text-xs font-mono font-bold text-amber-300";
-        } else if (s.refundOpen) {
-          statusEl.textContent = "● Refund Shield Open";
-          statusEl.className = "text-xs font-mono font-bold text-rose-400";
-        } else if (s.paused) {
-          statusEl.textContent = "● Temporarily Paused";
-          statusEl.className = "text-xs font-mono font-bold text-amber-400";
-        } else if (s.presaleStarted) {
-          statusEl.textContent = "● V2 Presale Live";
-          statusEl.className = "text-xs font-mono font-bold text-emerald-400";
+    for (let i = 0; i < S.tokens.length; i += 30) {
+      const chunk = S.tokens.slice(i, i + 30);
+      const res = await fetch(DS + '/tokens/v1/solana/' + chunk.map(t => t.address).join(','));
+      if (!res.ok) throw new Error('fiyat isteği yanıt kodu ' + res.status);
+      const data = await res.json();
+      const pairs = Array.isArray(data) ? data : (data && Array.isArray(data.pairs) ? data.pairs : []);
+      for (const t of chunk) {
+        const matches = pairs.filter(p => p.baseToken && p.baseToken.address === t.address);
+        matches.sort((x, y) => ((y.liquidity && y.liquidity.usd) || 0) - ((x.liquidity && x.liquidity.usd) || 0));
+        const best = matches[0];
+        const price = best ? parseFloat(best.priceUsd) : NaN;
+        if (Number.isFinite(price) && price > 0) {
+          t.price = price;
+          t.liq = (best.liquidity && best.liquidity.usd) || 0;
+          t.symbol = best.baseToken.symbol || t.symbol;
+          t.name = best.baseToken.name || '';
+          t.stale = false;
         } else {
-          statusEl.textContent = "● Starting Soon";
-          statusEl.className = "text-xs font-mono font-bold text-slate-400";
-        }
-
-        try {
-          const allBuyers = await withTimeout(presale.getBuyers(), 3500);
-          const feedEl = document.getElementById("recentBuyersList");
-          const lbEl = document.getElementById("leaderboardList");
-
-          if (!allBuyers || allBuyers.length === 0) {
-            feedEl.innerHTML = `<div class="text-slate-400 py-2">Be the first wallet to join the V2 Presale!</div>`;
-            lbEl.innerHTML = `<div class="text-slate-400 py-4 text-center">No contributions recorded yet.</div>`;
-          } else {
-            const enriched = await Promise.all(allBuyers.map(async (bAddr) => {
-              const [cWei, oWei] = await Promise.all([
-                presale.contributions(bAddr),
-                presale.obsAllocated(bAddr)
-              ]);
-              return { addr: bAddr, ethWei: cWei, obsWei: oWei };
-            }));
-
-            const latestBuyer = enriched[enriched.length - 1];
-            if (latestBuyer) {
-              const alertBox = document.getElementById("liveBuyAlertBox");
-              document.getElementById("liveBuyAlertText").textContent = `${latestBuyer.addr.slice(0, 6)}...${latestBuyer.addr.slice(-4)} allocated ${Number(ethers.formatUnits(latestBuyer.obsWei, 18)).toLocaleString("en-US", { maximumFractionDigits: 0 })} $OBS`;
-              alertBox.classList.remove("hidden");
-            }
-
-            const latest = [...enriched].reverse().slice(0, 6);
-            feedEl.innerHTML = latest.map(item => `
-              <div class="flex items-center justify-between bg-obsidian-950/90 px-3 py-2 rounded-xl border border-white/5">
-                <span class="text-slate-300">${item.addr.slice(0, 6)}...${item.addr.slice(-4)}</span>
-                <span class="text-amber-300 font-bold">${Number(ethers.formatEther(item.ethWei)).toFixed(5)} ETH</span>
-                <span class="text-emerald-400">${Number(ethers.formatUnits(item.obsWei, 18)).toLocaleString("en-US", { maximumFractionDigits: 0 })} $OBS</span>
-              </div>
-            `).join("");
-
-            const sorted = [...enriched].sort((a, b) => (b.ethWei > a.ethWei ? 1 : -1)).slice(0, 5);
-            const medals = ["🥇", "🥈", "🥉", "#4", "#5"];
-            lbEl.innerHTML = sorted.map((item, idx) => `
-              <div class="flex items-center justify-between bg-obsidian-950/90 px-3.5 py-2.5 rounded-2xl border ${idx === 0 ? 'border-amber-400/40' : 'border-white/5'}">
-                <div class="flex items-center gap-2.5">
-                  <span class="font-bold text-amber-300 w-6">${medals[idx]}</span>
-                  <span class="text-slate-200">${item.addr.slice(0, 6)}...${item.addr.slice(-4)}</span>
-                </div>
-                <div class="text-right">
-                  <span class="text-amber-300 font-bold block">${Number(ethers.formatEther(item.ethWei)).toFixed(5)} ETH</span>
-                  <span class="text-xs text-emerald-400">${Number(ethers.formatUnits(item.obsWei, 18)).toLocaleString("en-US", { maximumFractionDigits: 0 })} $OBS</span>
-                </div>
-              </div>
-            `).join("");
-          }
-        } catch (feedErr) {}
-
-        if (userAddress) {
-          const [ethBal, walletObs, contrib, alloc, claimable, kolRew, kolVol, kolCnt, kolRates] = await Promise.all([
-            readProvider.getBalance(userAddress),
-            token.balanceOf(userAddress),
-            presale.contributions(userAddress),
-            presale.obsAllocated(userAddress),
-            presale.claimableTokensOf(userAddress),
-            presale.claimableKolRewardsOf(userAddress),
-            presale.kolReferredVolume(userAddress),
-            presale.kolReferralCount(userAddress),
-            presale.getActiveKolRates(userAddress)
-          ]);
-
-          userEthBalWei = ethBal;
-          const userContribFloat = Number(ethers.formatEther(contrib));
-          const rankName = computeInvestorRank(userContribFloat);
-
-          document.getElementById("ethBalanceDisplay").textContent = `Balance: ${Number(ethers.formatEther(ethBal)).toFixed(4)}`;
-          const walletObsFmt = Number(ethers.formatUnits(walletObs, 18)).toLocaleString("en-US", { maximumFractionDigits: 0 });
-          document.getElementById("userWalletObsBal").textContent = `Wallet: ${walletObsFmt} $OBS`;
-          document.getElementById("burnWalletAvail").textContent = `Available: ${walletObsFmt} $OBS`;
-
-          document.getElementById("userEthContributed").textContent = `${userContribFloat.toFixed(5)} ETH`;
-          document.getElementById("userObsAllocated").textContent = `${Number(ethers.formatUnits(alloc, 18)).toLocaleString("en-US", { maximumFractionDigits: 0 })} $OBS`;
-          document.getElementById("userObsClaimable").textContent = `${Number(ethers.formatUnits(claimable, 18)).toLocaleString("en-US", { maximumFractionDigits: 0 })} $OBS`;
-          document.getElementById("userKolRewards").textContent = `${Number(ethers.formatEther(kolRew.ethReward)).toFixed(4)} ETH / ${Number(ethers.formatUnits(kolRew.obsReward, 18)).toLocaleString("en-US", { maximumFractionDigits: 0 })} $OBS`;
-
-          document.getElementById("investorRankBadge").textContent = rankName;
-          document.getElementById("vipCardTitle").textContent = rankName;
-          document.getElementById("vipCardSub").textContent = userContribFloat > 0
-            ? `Secured ${Number(ethers.formatUnits(alloc, 18)).toLocaleString("en-US", { maximumFractionDigits: 0 })} $OBS on Robinhood L2`
-            : "Join V2 Presale to unlock VIP rank";
-
-          document.getElementById("kolVolumeStat").textContent = `${Number(ethers.formatEther(kolVol)).toFixed(4)} ETH`;
-          document.getElementById("kolCountStat").textContent = kolCnt.toString();
-          document.getElementById("kolTierStat").textContent = `${Number(kolRates.ethBps)/100}% ETH / ${Number(kolRates.tokenBps)/100}% OBS`;
-        }
-      } catch (err) {
-        console.error("Summary load error:", err);
-      }
-    }
-
-    function renderCountdown(sec) {
-      if (sec <= 0) {
-        document.getElementById("countdownDisplay").textContent = "Ended / Live";
-        return;
-      }
-      const d = Math.floor(sec / 86400);
-      const h = Math.floor((sec % 86400) / 3600);
-      const m = Math.floor((sec % 3600) / 60);
-      const s = sec % 60;
-      document.getElementById("countdownDisplay").textContent = `${d}d ${h}h ${m}m ${s}s`;
-    }
-
-    async function burnObsTokens() {
-      if (!signer) return connectWallet();
-      const amtStr = document.getElementById("burnAmountInput").value.trim();
-      if (!amtStr || Number(amtStr) <= 0) return showToast("⚠️", "Invalid Amount", "Enter $OBS amount to burn.");
-      try {
-        const token = new ethers.Contract(OBS_TOKEN_ADDRESS, TOKEN_ABI, signer);
-        const tx = await token.burn(ethers.parseUnits(amtStr, 18));
-        showToast("🔥", "Burning $OBS...", "Confirm burn transaction in wallet...");
-        await tx.wait();
-        showToast("🔥", "Supply Reduced!", `Permanently burned ${amtStr} $OBS!`);
-        document.getElementById("burnAmountInput").value = "";
-        await loadReadOnlySummary();
-      } catch (err) {
-        showToast("❌", "Burn Failed", err.reason || err.shortMessage || err.message);
-      }
-    }
-
-    async function transferObsTokens() {
-      if (!signer) return connectWallet();
-      const toAddr = document.getElementById("sendObsToInput").value.trim();
-      const amtStr = document.getElementById("sendObsAmountInput").value.trim();
-      if (!ethers.isAddress(toAddr) || !amtStr || Number(amtStr) <= 0) {
-        return showToast("⚠️", "Invalid Input", "Enter valid recipient address and $OBS amount.");
-      }
-      try {
-        const token = new ethers.Contract(OBS_TOKEN_ADDRESS, TOKEN_ABI, signer);
-        const tx = await token.transfer(toAddr, ethers.parseUnits(amtStr, 18));
-        showToast("📤", "Sending $OBS...", "Confirm transfer in wallet...");
-        await tx.wait();
-        showToast("✅", "Transfer Complete", `Sent ${amtStr} $OBS to ${toAddr.slice(0, 6)}...${toAddr.slice(-4)}`);
-        document.getElementById("sendObsAmountInput").value = "";
-        await loadReadOnlySummary();
-      } catch (err) {
-        showToast("❌", "Transfer Failed", err.reason || err.shortMessage || err.message);
-      }
-    }
-
-    function updateSimulator() {
-      const ethVal = parseFloat(document.getElementById("simEthSlider").value) || 0.1;
-      const mult = parseInt(document.getElementById("simMultSlider").value, 10) || 5;
-
-      document.getElementById("simEthLabel").textContent = `${ethVal.toFixed(3)} ETH`;
-      document.getElementById("simMultLabel").textContent = `${mult}x`;
-
-      const rateNum = Number(activeRate);
-      const bonusPct = (Number(activeEarlyBps) + Number(activeBuyerBonusBps)) / 10000;
-      const baseTokens = ethVal * rateNum;
-      const totalWithBonus = baseTokens * (1 + bonusPct);
-      const projectedEth = ethVal * (1 + bonusPct) * mult;
-
-      document.getElementById("simBaseTokens").textContent = Math.floor(baseTokens).toLocaleString("en-US");
-      document.getElementById("simBonusTokens").textContent = Math.floor(totalWithBonus).toLocaleString("en-US");
-      document.getElementById("simProjectedEth").textContent = `${projectedEth.toFixed(4)} ETH`;
-    }
-
-    function applySimulatorToBuy() {
-      const ethVal = parseFloat(document.getElementById("simEthSlider").value) || 0.1;
-      document.getElementById("buyAmountInput").value = ethVal.toFixed(3);
-      calculateReceive();
-      document.getElementById("buyAmountInput").scrollIntoView({ behavior: "smooth", block: "center" });
-    }
-
-    async function inspectAnyWallet() {
-      const target = document.getElementById("lookupWalletInput").value.trim();
-      if (!ethers.isAddress(target)) return showToast("⚠️", "Invalid Address", "Please enter a valid 0x wallet address.");
-      try {
-        const readProvider = await getBestReadProvider();
-        const presale = new ethers.Contract(PRESALE_ADDRESS, PRESALE_PUBLIC_ABI, readProvider);
-        const [ethWei, obsWei, kolWei] = await Promise.all([
-          presale.contributions(target),
-          presale.obsAllocated(target),
-          presale.kolReferredVolume(target)
-        ]);
-        document.getElementById("lookupEthVal").textContent = `${Number(ethers.formatEther(ethWei)).toFixed(5)} ETH`;
-        document.getElementById("lookupObsVal").textContent = `${Number(ethers.formatUnits(obsWei, 18)).toLocaleString("en-US", { maximumFractionDigits: 0 })} $OBS`;
-        document.getElementById("lookupKolVal").textContent = `${Number(ethers.formatEther(kolWei)).toFixed(5)} ETH`;
-      } catch (err) {
-        showToast("❌", "Lookup Failed", "Unable to fetch wallet stats.");
-      }
-    }
-
-    async function connectWallet() {
-      if (!window.ethereum) {
-        showToast("🦊", "Wallet Required", "Please install MetaMask or Rabby Wallet.");
-        return;
-      }
-      try {
-        await window.ethereum.request({ method: "eth_requestAccounts" });
-        await switchOrAddRobinhoodChain();
-
-        walletProvider = new ethers.BrowserProvider(window.ethereum);
-        signer = await walletProvider.getSigner();
-        userAddress = await signer.getAddress();
-
-        updateConnectedUI();
-        showToast("🟢", "Wallet Connected", `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`);
-        await loadReadOnlySummary();
-
-        window.ethereum.on("accountsChanged", () => window.location.reload());
-        window.ethereum.on("chainChanged", () => window.location.reload());
-      } catch (err) {
-        showToast("❌", "Connection Failed", err.reason || err.message);
-      }
-    }
-
-    async function switchOrAddRobinhoodChain() {
-      if (!window.ethereum) return;
-      const currentChain = await window.ethereum.request({ method: "eth_chainId" });
-      if (currentChain.toLowerCase() === ROBINHOOD_CHAIN_ID_HEX.toLowerCase()) return;
-      try {
-        await window.ethereum.request({
-          method: "wallet_switchEthereumChain",
-          params: [{ chainId: ROBINHOOD_CHAIN_ID_HEX }]
-        });
-      } catch (switchErr) {
-        if (switchErr.code === 4902) {
-          await window.ethereum.request({
-            method: "wallet_addEthereumChain",
-            params: [{
-              chainId: ROBINHOOD_CHAIN_ID_HEX,
-              chainName: "Robinhood Chain",
-              nativeCurrency: { name: "Ethereum", symbol: "ETH", decimals: 18 },
-              rpcUrls: ROBINHOOD_RPC_URLS,
-              blockExplorerUrls: ["https://robinhoodchain.blockscout.com"]
-            }]
-          });
+          t.stale = true;
         }
       }
     }
+  }
 
-    async function addObsTokenToWallet() {
-      if (!window.ethereum) return showToast("🦊", "Wallet Required", "Connect your wallet first.");
-      try {
-        await window.ethereum.request({
-          method: "wallet_watchAsset",
-          params: {
-            type: "ERC20",
-            options: {
-              address: OBS_TOKEN_ADDRESS,
-              symbol: "OBS",
-              decimals: 18
-            }
-          }
-        });
-      } catch (err) {}
-    }
+  function buy(t, c) {
+    if (!t || t.price == null) return 'Fiyat verisi yok';
+    if (t.rugged) return 'Token elendi (rug)';
+    if (t.stale) return 'Veri eski, giriş yapılmadı';
+    if (t.liq < c.minLiq) return 'Likidite eşiğin altında (' + fmtMoney(c.minLiq) + ')';
+    if (held(t.id)) return 'Bu token için zaten açık pozisyon var';
+    if (S.positions.length >= c.maxPos) return 'Maksimum pozisyon sayısına ulaşıldı';
+    const amount = equity() * c.posPct / 100;
+    if (amount < 1) return 'Pozisyon tutarı çok küçük';
+    if (amount > S.cash) return 'Yetersiz nakit';
+    S.cash -= amount;
+    S.positions.push({
+      id: 'p' + S.seq++,
+      tokenId: t.id,
+      symbol: t.symbol,
+      entry: t.price,
+      peak: t.price,
+      trailing: false,
+      cost: amount,
+      qty: amount * (1 - c.feePct / 100) / t.price,
+      openedAt: Date.now()
+    });
+    pushTrade({ side: 'AL', symbol: t.symbol, price: t.price, amount: amount, pnl: null, reason: 'Giriş (sanal)' });
+    return null;
+  }
 
-    function setQuickEth(val) {
-      document.getElementById("buyAmountInput").value = val;
-      calculateReceive();
-    }
+  function closePos(pos, price, reason, c) {
+    const net = pos.qty * price * (1 - c.feePct / 100);
+    S.cash += net;
+    S.positions = S.positions.filter(p => p.id !== pos.id);
+    pushTrade({ side: 'SAT', symbol: pos.symbol, price: price, amount: net, pnl: net - pos.cost, reason: reason });
+  }
 
-    function calculateReceive() {
-      const val = document.getElementById("buyAmountInput").value;
-      const usdEl = document.getElementById("usdApproxTag");
-      if (!val || Number(val) <= 0) {
-        document.getElementById("receiveDisplay").textContent = "0 $OBS";
-        usdEl.textContent = "~$0.00";
-        return;
-      }
-      try {
-        const ethFloat = parseFloat(val);
-        usdEl.textContent = `~$${(ethFloat * 3000).toFixed(2)}`;
-        const wei = ethers.parseEther(val.toString());
-        const base = wei * activeRate;
-        const early = (base * activeEarlyBps) / 10000n;
-        const ref = getReferrerFromURL();
-        const refBonus = (ref !== ethers.ZeroAddress && (!userAddress || ref.toLowerCase() !== userAddress.toLowerCase()))
-          ? (base * activeBuyerBonusBps) / 10000n
-          : 0n;
-        const total = base + early + refBonus;
-        document.getElementById("receiveDisplay").textContent = `${Number(ethers.formatUnits(total, 18)).toLocaleString("en-US", { maximumFractionDigits: 2 })} $OBS`;
-      } catch {
-        document.getElementById("receiveDisplay").textContent = "0 $OBS";
-      }
-    }
-
-    function setMaxEth() {
-      if (userEthBalWei <= ethers.parseEther("0.0005")) return;
-      const usable = userEthBalWei - ethers.parseEther("0.0005");
-      document.getElementById("buyAmountInput").value = Number(ethers.formatEther(usable)).toFixed(5);
-      calculateReceive();
-    }
-
-    async function buyTokens() {
-      if (!signer) return connectWallet();
-      const val = document.getElementById("buyAmountInput").value.trim();
-      if (!val || Number(val) <= 0) return showToast("⚠️", "Invalid Amount", "Enter ETH amount to contribute.");
-
-      try {
-        const presale = new ethers.Contract(PRESALE_ADDRESS, PRESALE_PUBLIC_ABI, signer);
-        const ref = getReferrerFromURL();
-        const valueWei = ethers.parseEther(val);
-
-        document.getElementById("txStatusText").textContent = "Confirm transaction in your wallet...";
-        const tx = (ref !== ethers.ZeroAddress && ref.toLowerCase() !== userAddress.toLowerCase())
-          ? await presale.buyTokensWithRef(ref, { value: valueWei })
-          : await presale.buyTokens({ value: valueWei });
-
-        document.getElementById("txStatusText").textContent = "Transaction submitted... Waiting for block confirmation.";
-        await tx.wait();
-
-        document.getElementById("txStatusText").textContent = "✅ Purchase confirmed! Syncing balances...";
-        showToast("🎉", "Purchase Successful!", "Your $OBS allocation is secured on-chain.");
-        document.getElementById("buyAmountInput").value = "";
-        calculateReceive();
-
-        await loadReadOnlySummary();
-        setTimeout(() => loadReadOnlySummary(), 2000);
-      } catch (err) {
-        const msg = err.reason || err.shortMessage || err.message || "Transaction failed";
-        document.getElementById("txStatusText").textContent = `❌ ${msg}`;
-        showToast("❌", "Transaction Failed", msg);
+  function checkExits(c) {
+    for (const pos of [...S.positions]) {
+      const t = tokById(pos.tokenId);
+      if (!t || t.price == null) continue;
+      const p = t.price;
+      pos.peak = Math.max(pos.peak, p);
+      const pnl = (p / pos.entry - 1) * 100;
+      if (!pos.trailing && pnl >= c.trailAct) pos.trailing = true;
+      if (!pos.trailing && pnl <= -c.stopPct) {
+        closePos(pos, p, 'Stop (' + fmtPct(pnl) + ')', c);
+      } else if (pos.trailing && p <= pos.peak * (1 - c.trailDist / 100)) {
+        closePos(pos, p, 'Trailing stop', c);
       }
     }
+  }
 
-    async function claimTokens() {
-      if (!signer) return connectWallet();
-      try {
-        document.getElementById("txStatusText").textContent = "Claiming unlocked $OBS...";
-        const tx = await new ethers.Contract(PRESALE_ADDRESS, PRESALE_PUBLIC_ABI, signer).claimTokens();
-        await tx.wait();
-        document.getElementById("txStatusText").textContent = "✅ $OBS claimed to your wallet!";
-        showToast("✅", "Tokens Claimed", "$OBS tokens transferred to your wallet.");
-        await loadReadOnlySummary();
-      } catch (err) {
-        const msg = err.reason || err.shortMessage || err.message;
-        document.getElementById("txStatusText").textContent = `❌ ${msg}`;
-        showToast("❌", "Claim Unavailable", msg);
-      }
+  function autoEnter(c) {
+    const cands = S.tokens.filter(t => t.price != null && !t.stale && !t.rugged && t.liq >= c.minLiq && !held(t.id));
+    if (!cands.length) return;
+    buy(cands[Math.floor(Math.random() * cands.length)], c);
+  }
+
+  async function tick() {
+    if (busy) return;
+    busy = true;
+    const c = readCfg();
+    try {
+      if (S.source === 'live') await updateLive(c);
+      else updateDemo();
+      checkExits(c);
+      if (timer && S.positions.length < c.maxPos && Math.random() < 0.5) autoEnter(c);
+      S.eq.push(equity());
+      if (S.eq.length > 300) S.eq.splice(0, S.eq.length - 300);
+      S.lastUpdate = Date.now();
+      const prefix = S.source === 'live'
+        ? 'Canlı veri · izlenen token: ' + S.tokens.length + ' · '
+        : 'Demo · ';
+      setStatus(prefix + 'son güncelleme ' + new Date().toLocaleTimeString('tr-TR') + (S.note ? ' · ' + S.note : ''));
+    } catch (err) {
+      setStatus('Veri alınamadı, bu turda işlem yapılmadı: ' + err.message);
+    } finally {
+      busy = false;
+      save();
+      render();
+    }
+  }
+
+  function toggleRun() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+      $('btnRun').textContent = '▶ Otomatik çalıştır';
+      setStatus('Durduruldu.');
+      return;
+    }
+    timer = setInterval(tick, TICK_MS);
+    $('btnRun').textContent = '⏸ Durdur';
+    tick();
+  }
+
+  function resetSim() {
+    if (timer) toggleRun();
+    fresh(readCfg());
+    setStatus('Sıfırlandı. Başlangıç bakiyesi: ' + fmtMoney(S.startBal) + ' (sanal)');
+    save();
+    render();
+  }
+
+  function drawChart() {
+    const svg = $('chart');
+    const pts = S.eq;
+    if (pts.length < 2) { svg.innerHTML = ''; return; }
+    const W = 600, H = 120;
+    const min = Math.min(...pts, S.startBal);
+    const max = Math.max(...pts, S.startBal);
+    const span = (max - min) || 1;
+    const y = v => H - ((v - min) / span) * (H - 10) - 5;
+    const line = pts.map((v, i) => (i / (pts.length - 1)) * W + ',' + y(v)).join(' ');
+    svg.innerHTML =
+      '<line x1="0" x2="' + W + '" y1="' + y(S.startBal) + '" y2="' + y(S.startBal) + '" stroke="#8b98a5" stroke-dasharray="4 4" stroke-width="1"/>' +
+      '<polyline fill="none" stroke="#4cc9f0" stroke-width="2" points="' + line + '"/>';
+  }
+
+  function render() {
+    const c = readCfg();
+    const eq = equity();
+    const ret = (eq / S.startBal - 1) * 100;
+    const closed = S.trades.filter(t => t.side === 'SAT');
+    const wins = closed.filter(t => t.pnl > 0).length;
+
+    $('modeNote').textContent = S.source === 'live'
+      ? 'Canlı mod: token isimleri, fiyatlar ve likidite DexScreener\'dan gelir. Para sanaldır; hiçbir gerçek alım-satım yapılmaz.'
+      : 'Demo mod: tokenler ve fiyatlar uydurulmuştur. Yalnızca stop, trailing ve maliyet mekaniğini denemek içindir.';
+
+    $('kCash').textContent = fmtMoney(S.cash);
+    $('kEq').textContent = fmtMoney(eq);
+    $('kRet').textContent = fmtPct(ret);
+    $('kRet').className = 'v ' + (ret >= 0 ? 'pos' : 'neg');
+    $('kOpen').textContent = S.positions.length;
+    $('kClosed').textContent = closed.length;
+    $('kWin').textContent = closed.length ? Math.round(wins / closed.length * 100) + '%' : '—';
+
+    $('posBody').innerHTML = S.positions.length
+      ? S.positions.map(p => {
+          const t = tokById(p.tokenId);
+          const cur = t && t.price != null ? t.price : p.entry;
+          const pnl = (cur / p.entry - 1) * 100;
+          return '<tr>' +
+            '<td>' + esc(p.symbol) + '</td>' +
+            '<td>' + fmtPrice(p.entry) + '</td>' +
+            '<td>' + fmtPrice(cur) + '</td>' +
+            '<td class="' + (pnl >= 0 ? 'pos' : 'neg') + '">' + fmtPct(pnl) + '</td>' +
+            '<td>' + (p.trailing ? 'İz süren stop' : 'Sabit stop −' + c.stopPct + '%') + '</td>' +
+            '<td>' + fmtMoney(p.cost) + '</td>' +
+            '<td><button data-sell="' + esc(p.id) + '">Sat</button></td>' +
+            '</tr>';
+        }).join('')
+      : '<tr><td colspan="7" class="muted">Açık pozisyon yok</td></tr>';
+
+    $('tokBody').innerHTML = S.tokens.length
+      ? S.tokens.map(t => {
+          const durum = t.rugged ? 'RUG'
+            : t.price == null ? 'fiyat yok'
+            : t.stale ? 'eski veri'
+            : t.liq < c.minLiq ? 'elendi (likidite)'
+            : 'uygun';
+          const name = t.name ? ' <span class="muted small">' + esc(t.name) + '</span>' : '';
+          return '<tr>' +
+            '<td>' + esc(t.symbol) + name + '</td>' +
+            '<td>' + fmtPrice(t.price) + '</td>' +
+            '<td>' + fmtMoney(t.liq) + '</td>' +
+            '<td>' + esc(ORIGIN_LABEL[t.origin] || '') + '</td>' +
+            '<td>' + durum + '</td>' +
+            '</tr>';
+        }).join('')
+      : '<tr><td colspan="5" class="muted">Token yok</td></tr>';
+
+    $('logBody').innerHTML = S.trades.length
+      ? S.trades.slice(0, 30).map(t => {
+          const cls = t.pnl > 0 ? 'pos' : t.pnl < 0 ? 'neg' : '';
+          return '<tr>' +
+            '<td>' + new Date(t.t).toLocaleTimeString('tr-TR') + '</td>' +
+            '<td>' + esc(t.side) + '</td>' +
+            '<td>' + esc(t.symbol) + '</td>' +
+            '<td>' + fmtPrice(t.price) + '</td>' +
+            '<td>' + (t.amount != null ? fmtMoney(t.amount) : '—') + '</td>' +
+            '<td class="' + cls + '">' + (t.pnl != null ? fmtMoney(t.pnl) : '—') + '</td>' +
+            '<td class="wrap">' + esc(t.reason) + '</td>' +
+            '</tr>';
+        }).join('')
+      : '<tr><td colspan="7" class="muted">Henüz işlem yok</td></tr>';
+
+    const list = S.tokens.filter(t => t.price != null && !t.rugged);
+    const key = list.map(t => t.id).join('|');
+    const sel = $('buySel');
+    if (sel.dataset.key !== key) {
+      sel.innerHTML = list.map(t =>
+        '<option value="' + esc(t.id) + '">' + esc(t.symbol) + ' · ' + fmtPrice(t.price) + ' · ' + fmtMoney(t.liq) + '</option>'
+      ).join('');
+      sel.dataset.key = key;
     }
 
-    async function claimKolRewards() {
-      if (!signer) return connectWallet();
-      try {
-        document.getElementById("txStatusText").textContent = "Claiming KOL rewards...";
-        const tx = await new ethers.Contract(PRESALE_ADDRESS, PRESALE_PUBLIC_ABI, signer).claimKolRewards();
-        await tx.wait();
-        document.getElementById("txStatusText").textContent = "✅ KOL rewards claimed!";
-        showToast("✅", "KOL Rewards Claimed", "ETH & $OBS rewards sent to your wallet.");
-        await loadReadOnlySummary();
-      } catch (err) {
-        const msg = err.reason || err.shortMessage || err.message;
-        document.getElementById("txStatusText").textContent = `❌ ${msg}`;
-        showToast("❌", "KOL Claim Unavailable", msg);
-      }
-    }
+    drawChart();
+  }
 
-    async function claimRefund() {
-      if (!signer) return connectWallet();
-      try {
-        document.getElementById("txStatusText").textContent = "Processing on-chain ETH refund...";
-        const tx = await new ethers.Contract(PRESALE_ADDRESS, PRESALE_PUBLIC_ABI, signer).claimRefund();
-        await tx.wait();
-        document.getElementById("txStatusText").textContent = "✅ ETH refund completed!";
-        showToast("✅", "Refund Completed", "Your contributed ETH has been returned.");
-        await loadReadOnlySummary();
-      } catch (err) {
-        const msg = err.reason || err.shortMessage || err.message;
-        document.getElementById("txStatusText").textContent = `❌ ${msg}`;
-        showToast("❌", "Refund Not Active", msg);
-      }
-    }
+  // Başlangıç
+  S = load() || fresh(readCfg());
+  $('cSource').value = S.source;
+  setStatus('Hazır. Canlı modda başlatınca gerçek token verisi çekilir.');
+  render();
 
-    function copyRefLink() {
-      if (!userAddress) return connectWallet();
-      const val = document.getElementById("refLinkInput").value;
-      copyText(val, "Referral link copied to clipboard!");
-    }
-
-    function shareRefOnX() {
-      if (!userAddress) return connectWallet();
-      const refUrl = document.getElementById("refLinkInput").value;
-      const text = encodeURIComponent(`I just joined the @ObsidionT ($OBS) V2 Presale on Robinhood Chain! 🔥\n\n120M Genesis → 21M Hard Burn Floor + On-Chain Refund Shield.\n\nUse my link for extra bonus $OBS:\n${refUrl}`);
-      window.open(`https://x.com/intent/tweet?text=${text}`, "_blank", "noopener,noreferrer");
-    }
-
-    function shareVipCardOnX() {
-      const rank = document.getElementById("vipCardTitle").textContent;
-      const refUrl = userAddress ? `${window.location.origin}${window.location.pathname}?ref=${userAddress}` : window.location.href;
-      const text = encodeURIComponent(`Unlocked [${rank}] status in the @ObsidionT ($OBS) V2 Presale on Robinhood Chain! 🏆\n\nDeflationary supply down to 21M Hard Burn Floor.\n\nJoin now:\n${refUrl}`);
-      window.open(`https://x.com/intent/tweet?text=${text}`, "_blank", "noopener,noreferrer");
-    }
-
-    function openBridgeModal() {
-      document.getElementById("bridgeModal").classList.remove("hidden");
-    }
-
-    function closeBridgeModal() {
-      document.getElementById("bridgeModal").classList.add("hidden");
-    }
-
-    function copyText(text, successMsg) {
-      const el = document.createElement("textarea");
-      el.value = text;
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand("copy");
-      document.body.removeChild(el);
-      showToast("📋", "Copied", successMsg);
-    }
-
-    let toastTimer;
-    function showToast(icon, title, msg) {
-      const box = document.getElementById("toastBox");
-      document.getElementById("toastIcon").textContent = icon;
-      document.getElementById("toastTitle").textContent = title;
-      document.getElementById("toastMessage").textContent = msg;
-      box.classList.remove("hidden");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add("hidden"), 4500);
-    }
-  </script>
+  // Olaylar
+  $('btnRun').addEventListener('click', toggleRun);
+  $('btnStep').addEventListener('click', () => tick());
+  $('btnReset').addEventListener('click', () => {
+    if (confirm('Deneme bakiyesi sıfırlansın mı?')) resetSim();
+  });
+  $('btnBuy').addEventListener('click', () => {
+    const t = tokById($('buySel').value);
+    const msg = t ? buy(t, readCfg()) : 'Token seçilmedi';
+    setStatus(msg || 'Alım yapıldı (sanal).');
+    save();
+    render();
+  });
+  $('posBody').addEventListener('click', e => {
+    const id = e.target.getAttribute('data-sell');
+    if (!id) return;
+    const pos = S.positions.find(p => p.id === id);
+    if (!pos) return;
+    const t = tokById(pos.tokenId);
+    closePos(pos, t && t.price != null ? t.price : pos.entry, 'Manuel satış (sanal)', readCfg());
+    setStatus('Pozisyon kapatıldı (sanal).');
+    save();
+    render();
+  });
+  $('cSource').addEventListener('change', () => {
+    setStatus('Veri kaynağı değişti. Uygulamak için Sıfırla düğmesine bas.');
+  });
+})();
+</script>
 </body>
 </html>
