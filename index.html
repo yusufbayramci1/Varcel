@@ -1,758 +1,826 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Memecoin Botu: Araştırma ve Deneme Simülatörü</title>
-<style>
-  :root {
-    --bg: #0b0f14;
-    --card: #131a22;
-    --text: #e6edf3;
-    --muted: #8b98a5;
-    --accent: #4cc9f0;
-    --warn: #ff6b6b;
-    --ok: #7bd88f;
-    --border: #22303c;
-    --field: #0e1520;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-  }
-  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 1.8rem; margin: 0 0 8px; }
-  h2 { font-size: 1.3rem; margin: 40px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-  h3 { font-size: 1.05rem; margin: 0 0 10px; }
-  .lead { color: var(--muted); margin-top: 0; }
-  .muted { color: var(--muted); }
-  .small { font-size: 0.85rem; }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin: 12px 0;
-  }
-  .warn { border-left: 4px solid var(--warn); }
-  .ok { border-left: 4px solid var(--ok); }
-  .tablewrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { color: var(--muted); font-weight: 600; white-space: nowrap; }
-  td { white-space: nowrap; }
-  td.wrap { white-space: normal; }
-  a { color: var(--accent); }
-  .tag {
-    display: inline-block;
-    font-size: 0.75rem;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    margin-left: 6px;
-  }
-  .pos { color: var(--ok); }
-  .neg { color: var(--warn); }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OBSIDION ($OBS) — V2 Presale on Robinhood Chain</title>
+  <meta name="description" content="OBSIDION ($OBS) V2 presale on Robinhood Chain. Soft-cap refund protection, vesting claims and a 21M burn floor, all enforced by the smart contract." />
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.2/ethers.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --mx: 50%; --my: 50%; }
 
-  /* simülatör */
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-  label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-  input, select, textarea {
-    width: 100%;
-    background: var(--field);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px;
-    font: inherit;
-  }
-  textarea { resize: vertical; font-size: 0.85rem; }
-  button {
-    background: #1d2a37;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 8px 14px;
-    cursor: pointer;
-    font: inherit;
-  }
-  button.primary { background: var(--accent); color: #06121a; border-color: var(--accent); font-weight: 600; }
-  button.danger { border-color: var(--warn); color: var(--warn); }
-  button[data-sell] { padding: 4px 10px; font-size: 0.85rem; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
-  .row select { width: auto; min-width: 260px; }
-  .status { font-size: 0.9rem; color: var(--muted); min-height: 1.4em; margin: 8px 0; }
-  .modebox { font-size: 0.9rem; border-left: 4px solid var(--accent); }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; }
-  .kpi { background: var(--field); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-  .kpi .k { font-size: 0.75rem; color: var(--muted); }
-  .kpi .v { font-size: 1.1rem; font-weight: 600; }
-  #chart {
-    width: 100%;
-    height: 120px;
-    background: var(--field);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    display: block;
-  }
-  .sub { margin: 18px 0 6px; font-size: 0.95rem; color: var(--muted); }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: #07090e;
+      color: #f3f4f6;
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .text-gradient {
+      background: linear-gradient(90deg, #34d399, #2dd4bf, #22d3ee, #34d399);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientShift 8s ease-in-out infinite;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
 
-  footer { margin-top: 48px; color: var(--muted); font-size: 0.85rem; }
-  @media (max-width: 600px) {
-    h1 { font-size: 1.5rem; }
-  }
-</style>
+    /* Faint grid behind the hero, fading toward the edges */
+    .bg-grid {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+      mask-image: radial-gradient(ellipse at 50% 0%, #000 30%, transparent 75%);
+    }
+    .hero-glow {
+      position: absolute;
+      top: -220px;
+      left: 50%;
+      width: 760px;
+      height: 520px;
+      transform: translateX(-50%);
+      border-radius: 9999px;
+      background: radial-gradient(closest-side, rgba(16, 185, 129, 0.28), transparent);
+      filter: blur(40px);
+      animation: glowPulse 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+    }
+
+    /* Cards with a cursor-following highlight */
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(15, 21, 32, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1.25rem;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.3s ease;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(300px circle at var(--mx) var(--my), rgba(16, 185, 129, 0.16), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .card:hover::before { opacity: 1; }
+    .card:hover { border-color: rgba(16, 185, 129, 0.3); }
+    .card > * { position: relative; z-index: 1; }
+
+    /* Scroll reveal (only when JS is running) */
+    .js [data-reveal] {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+                  transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+                  border-color 0.3s ease;
+      transition-delay: var(--d, 0ms);
+    }
+    .js [data-reveal].is-visible { opacity: 1; transform: none; }
+
+    /* Scrolling fact ticker */
+    .ticker-wrap {
+      overflow: hidden;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.35);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+    .ticker {
+      display: flex;
+      gap: 3rem;
+      width: max-content;
+      padding: 0.9rem 0;
+      animation: ticker 40s linear infinite;
+    }
+    .ticker span {
+      white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+    .ticker .dot { color: #10b981; }
+    @keyframes ticker {
+      to { transform: translateX(-50%); }
+    }
+
+    /* Roadmap timeline */
+    .tl { position: relative; padding-left: 2rem; }
+    .tl-line {
+      position: absolute;
+      left: 7px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(#10b981, #06b6d4);
+    }
+    .js .tl-line[data-reveal] {
+      opacity: 1;
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .js .tl-line[data-reveal].is-visible { transform: scaleY(1); }
+    .tl-item { position: relative; margin-bottom: 2rem; }
+    .tl-item:last-child { margin-bottom: 0; }
+    .tl-dot {
+      position: absolute;
+      left: calc(-2rem + 2px);
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #07090e;
+      border: 2px solid #10b981;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+    }
+
+    /* Light sweep on the progress bar */
+    .shine { position: relative; overflow: hidden; }
+    .shine::after {
+      content: "";
+      position: absolute;
+      top: 0; bottom: 0; left: 0;
+      width: 40%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: translateX(-120%);
+      animation: shine 2.8s ease-in-out infinite;
+    }
+    @keyframes shine {
+      0% { transform: translateX(-120%); }
+      60%, 100% { transform: translateX(280%); }
+    }
+
+    /* FAQ: hide the default disclosure marker */
+    details summary { list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .faq-icon { transform: rotate(45deg); }
+    .faq-icon { transition: transform 0.3s ease; }
+
+    button:active { transform: scale(0.97); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .js [data-reveal] { opacity: 1; transform: none; }
+      .js .tl-line[data-reveal] { transform: none; }
+    }
+  </style>
 </head>
-<body>
-<main>
+<body class="min-h-screen flex flex-col">
 
-<h1>Memecoin İşlem Botu: Araştırma ve Deneme Simülatörü</h1>
-<p class="lead">Sosyal medyada paylaşılan "6 ajanlı Desk" sistemi için açık kaynak karşılaştırması, risk notu ve sanal bakiyeli deneme ortamı. Hazırlanma tarihi: 29 Kasım 2026.</p>
+  <!-- Header -->
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-black/50 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center font-bold text-black shadow-lg shadow-emerald-500/20">O</div>
+        <span class="font-bold tracking-wide text-white">OBSIDION</span>
+        <span class="hidden sm:inline text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 mono">$OBS V2</span>
+      </a>
 
-<div class="card warn">
-  <strong>Önemli:</strong> Bu sayfa yatırım tavsiyesi değildir. Paylaşılan sistemin getirisine dair bağımsız bir kanıt bulunamadı. Memecoin işlemleri çok yüksek kayıp riski taşır. Bu sayfada gerçek para, cüzdan veya özel anahtar kullanılmaz.
-</div>
+      <nav class="hidden md:flex items-center gap-7 text-sm text-gray-400">
+        <a href="#how" class="hover:text-white transition">How to join</a>
+        <a href="#tokenomics" class="hover:text-white transition">Tokenomics</a>
+        <a href="#roadmap" class="hover:text-white transition">Roadmap</a>
+        <a href="#faq" class="hover:text-white transition">FAQ</a>
+      </nav>
 
-<h2>1. Paylaşımdaki sistem</h2>
-<div class="tablewrap">
-<table>
-  <tr><th>Ajan</th><th>Paylaşıma göre görevi</th><th>Teknik karşılığı</th></tr>
-  <tr><td><strong>Scout</strong></td><td class="wrap">Yeni çiftleri (havuzları) izler</td><td class="wrap">Yeni token / havuz dinleyicisi</td></tr>
-  <tr><td><strong>Filter</strong></td><td class="wrap">Riskli tokenleri eler (LP kilidi, mint yetkisi, holder yoğunluğu)</td><td class="wrap">Güvenlik kontrolleri</td></tr>
-  <tr><td><strong>Analyst</strong></td><td class="wrap">Kalanları 0–1 arası skorlar</td><td class="wrap">Skorlama modeli (kural tabanlı veya LLM)</td></tr>
-  <tr><td><strong>Executor</strong></td><td class="wrap">Sermayenin %8'i ile alım yapar</td><td class="wrap">Swap / alım işlemi</td></tr>
-  <tr><td><strong>Risk</strong></td><td class="wrap">−%6 stop, +%12 üstünde trailing stop</td><td class="wrap">Çıkış otomasyonu</td></tr>
-  <tr><td><strong>Logger</strong></td><td class="wrap">Her kararı kaydeder</td><td class="wrap">Log ve raporlama</td></tr>
-  <tr><td><strong>Bear</strong></td><td class="wrap">Alım öncesi karşı argüman üretir</td><td class="wrap">Ek onay / veto katmanı</td></tr>
-</table>
-</div>
-
-<h2>2. Benzer açık kaynak projeler</h2>
-
-<div class="card">
-  <strong>tradeonmeta/pumpfun-sniper</strong><span class="tag">TypeScript</span><br>
-  Pump.fun için sniper. Tespit (monitor), alım (sniper) ve çıkış (seller) modülleri ayrı dosyalarda. README, memecoin sniping'in yüksek risk taşıdığını ve getiri garantisi olmadığını açıkça belirtiyor.<br>
-  <a href="https://github.com/tradeonmeta/pumpfun-sniper" target="_blank" rel="noopener">github.com/tradeonmeta/pumpfun-sniper</a>
-</div>
-
-<div class="card">
-  <strong>thougi/sol-sniper-bot</strong><span class="tag">TypeScript</span><br>
-  Raydium'da yeni açılan havuzları dinleyip sabit tutarda alım yapan bir örnek. Sayfada filtre katmanı tarif edilmiyor; yalnızca dinleme ve sabit tutarlı alım anlatılıyor.<br>
-  <a href="https://github.com/thougi/sol-sniper-bot" target="_blank" rel="noopener">github.com/thougi/sol-sniper-bot</a>
-</div>
-
-<div class="card">
-  <strong>Solara Snipe Bot MCP</strong><span class="tag">Python</span><br>
-  Botu bir yapay zekâ asistanına (Claude, Cursor vb.) MCP araçları olarak açan sürüm. Asistan bakiyeyi, açık pozisyonları ve P&amp;L'yi okuyabiliyor; tüm pozisyonları tek komutla satabiliyor. Yalnızca Windows için tarif ediliyor.<br>
-  <a href="https://github.com/Solara-Snipe-Bot/Solara-Snipe-Bot" target="_blank" rel="noopener">github.com/Solara-Snipe-Bot/Solara-Snipe-Bot</a>
-</div>
-
-<div class="card">
-  <strong>Akademik çalışma: arXiv:2601.08641</strong><br>
-  Memecoin copy-trading için üç ajanlı LLM mimarisi (coin değerlendirme, cüzdan seçimi, zamanlama) ve manipülatif botlara karşı savunma yöntemi. Yazarlar, manipülatif botların copy trader'ları hedef aldığını belirtiyor.<br>
-  <a href="https://arxiv.org/abs/2601.08641" target="_blank" rel="noopener">arxiv.org/abs/2601.08641</a>
-</div>
-
-<div class="card warn">
-  <strong>Dikkat:</strong> GitHub ve arama sonuçlarında "premium bot", "key satın al" veya "deneme sürümü" ile satılan sniper projeleri de var. Bu tür projeler özel anahtarını isteyebilir. Kodu okumadan çalıştırma.
-</div>
-
-<h2>3. Filter ajanının kontrolleri</h2>
-<div class="card">
-  <ul>
-    <li><strong>Mint yetkisi:</strong> Hâlâ aktifse geliştirici sınırsız yeni arz basabilir.</li>
-    <li><strong>Freeze yetkisi:</strong> Aktifse senin token'larını dondurabilir; satamazsın.</li>
-    <li><strong>LP kilidi / yakımı:</strong> Likidite kilitli veya yakılmış değilse havuz boşaltılabilir.</li>
-    <li><strong>Holder yoğunluğu:</strong> İlk 10 cüzdan büyük pay tutuyorsa dump riski artar.</li>
-    <li><strong>Honeypot / satış vergisi:</strong> Satışa izin vermeyen ya da yüksek satış vergisi uygulayan kontratlar.</li>
-  </ul>
-  <p>Bu kontroller faydalı ama yeterli değil. RugCheck tarzı skorlar sezgisel tahmindir; "temiz" görünen bir token da likidite çekilmesi, içeriden satış veya sosyal manipülasyon yüzünden değer kaybedebilir.</p>
-</div>
-
-<h2>4. Risk verileri</h2>
-<div class="card warn">
-  <ul>
-    <li>
-      <strong>Solidus Labs (2025 raporu):</strong> Pump.fun'da başlatılan memecoin'lerin yaklaşık %98,6'sı pump-and-dump veya rug pull olarak sınıflandırılmış. Raydium havuzlarının yaklaşık %93'ü rug pull belirtisi göstermiş. Medyan rug pull tutarı yaklaşık 2.832 $.<br>
-      <a href="https://www.soliduslabs.com/reports/solana-rug-pulls-pump-dumps-crypto-compliance" target="_blank" rel="noopener">Solidus Labs raporu</a>
-    </li>
-    <li>
-      <strong>Sapienza Üniversitesi (arXiv:2507.01963):</strong> %100'ün üzerinde getiri yapan tokenların %82,8'inde yapay büyüme stratejisi izleri bulunmuş. Pump-and-dump ve rug pull'a maruz kalan tokenların çoğunda daha önce wash trading veya LPI görülmüş.<br>
-      <a href="https://arxiv.org/abs/2507.01963" target="_blank" rel="noopener">arXiv:2507.01963</a>
-    </li>
-  </ul>
-</div>
-
-<h2>5. Paylaşımdaki iddialar hakkında</h2>
-<div class="card">
-  <ul>
-    <li>Ekran görüntülerinde doğrulanabilir bir performans kaydı yok. Gösterilen tek işlem: $BUN için +27,78 $ kâr.</li>
-    <li>Desk ekranında "0 traded" sayacı görünüyor; sistemin işlem yaptığı dönemler gösterilmiyor.</li>
-    <li>Aynı "$2.4M insider sale" hem AVGO hem NVDA için gösterilmiş; bu bir örnek veya taslak veri olabilir.</li>
-    <li>Sistemin açık kaynak kodu ya da bağımsız doğrulanmış bir sonucu bulunamadı.</li>
-    <li>−%6 stop ve %12 trailing stop, sığ likiditeli tokenlerde beklenen fiyattan çok daha kötü dolabilir (slippage). Likidite tamamen çekilirse satış hiç gerçekleşmeyebilir.</li>
-  </ul>
-</div>
-
-<h2>6. Eğer ilerlenecekse</h2>
-<div class="card ok">
-  <ol>
-    <li><strong>Önce simülasyon:</strong> Gerçek para koymadan, canlı fiyat verisiyle en az birkaç hafta deneme yap. Tüm sinyaller ve işlemler kaydedilsin.</li>
-    <li><strong>Anahtar güvenliği:</strong> Özel anahtarı koda, dosyaya veya sohbete yazma. Ayrı bir cüzdan kullan ve yalnızca kaybetmeyi göze alabileceğin tutarı koy.</li>
-    <li><strong>Kod incelemesi:</strong> Çalıştırmadan önce kodu oku. Açık kaynak olmayan veya anahtar isteyen her şeyi reddet.</li>
-    <li><strong>Yasal ve vergisel durum:</strong> Türkiye'deki kripto düzenlemeleri ve vergilendirme için bir uzmanla görüş al.</li>
-  </ol>
-</div>
-
-<h2>7. Bot planı: modüller ve bu sürümdeki durumları</h2>
-<div class="tablewrap">
-<table>
-  <tr><th>Modül</th><th>Bu sürümde</th><th>Not</th></tr>
-  <tr><td><strong>Scout</strong> (veri)</td><td class="wrap">Canlı mod: DexScreener'da yeni güncellenen Solana profilleri ve elle eklenen adresler. Demo modu: sahte tokenler</td><td class="wrap">Yeni havuzları doğrudan dinlemez; profil listesini ve fiyatları periyodik olarak çeker</td></tr>
-  <tr><td><strong>Filter</strong></td><td class="wrap">Likidite eşiği, eski veri kontrolü</td><td class="wrap">Mint, freeze, LP kilidi ve holder kontrolü yok; ayrı bir kaynak gerekir</td></tr>
-  <tr><td><strong>Analyst</strong></td><td class="wrap">Yok</td><td class="wrap">Otomatik girişler listedeki uygun tokenlerden rastgele seçim yapar</td></tr>
-  <tr><td><strong>Executor</strong></td><td class="wrap">Yalnızca sanal bakiye</td><td class="wrap">Gerçek işlem yok, kasıtlı</td></tr>
-  <tr><td><strong>Risk</strong></td><td class="wrap">Sabit stop ve trailing stop</td><td class="wrap">Trailing mesafesi varsayım, ayarlanabilir</td></tr>
-  <tr><td><strong>Logger</strong></td><td class="wrap">İşlem günlüğü</td><td class="wrap">Yalnızca bu tarayıcıda saklanır</td></tr>
-  <tr><td><strong>Cüzdan / anahtar</strong></td><td class="wrap">Yok</td><td class="wrap">Kasıtlı. Gerçek para aşamasına ancak simülasyon sonuçları kayıt altına alındıktan sonra geçilmeli</td></tr>
-</table>
-</div>
-
-<h2>8. Deneme bakiyesi (simülatör)</h2>
-
-<div class="card warn">
-  Bu bölüm <strong>sanal para</strong> kullanır. Canlı modda token isimleri ve fiyatlar gerçek piyasadan gelir, ama hiçbir alım-satım yapılmaz; işlemler yalnızca bu tarayıcıda kaydedilir ve başka cihazda görünmez.
-</div>
-
-<div class="card">
-  <h3>Ayarlar</h3>
-  <div class="grid">
-    <div><label for="cStart">Başlangıç bakiyesi ($)</label><input id="cStart" type="number" value="1000" min="10"></div>
-    <div><label for="cPos">Pozisyon oranı (%)</label><input id="cPos" type="number" value="8" step="0.5"></div>
-    <div><label for="cStop">Stop (%)</label><input id="cStop" type="number" value="6" step="0.5"></div>
-    <div><label for="cTrailAct">Trailing aktivasyonu (%)</label><input id="cTrailAct" type="number" value="12" step="0.5"></div>
-    <div><label for="cTrailDist">Trailing mesafesi (%), varsayım</label><input id="cTrailDist" type="number" value="6" step="0.5"></div>
-    <div><label for="cFee">İşlem maliyeti, her yön (%)</label><input id="cFee" type="number" value="1" step="0.1"></div>
-    <div><label for="cMaxPos">Maks. açık pozisyon</label><input id="cMaxPos" type="number" value="3" min="1"></div>
-    <div><label for="cMinLiq">Min. likidite ($)</label><input id="cMinLiq" type="number" value="20000"></div>
-    <div>
-      <label for="cSource">Veri kaynağı</label>
-      <select id="cSource">
-        <option value="live">Canlı (gerçek Solana tokenleri, sanal para)</option>
-        <option value="demo">Demo (sahte fiyatlar, yalnızca mekanik test)</option>
-      </select>
+      <div class="flex items-center gap-2">
+        <a href="https://relay.link/bridge" target="_blank" rel="noopener noreferrer"
+           class="hidden sm:inline-block px-3 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 transition">
+          Bridge ETH ↗
+        </a>
+        <button id="switchNetworkBtn" onclick="switchToRobinhoodChain()"
+                class="hidden px-3 py-2 rounded-xl text-xs font-medium bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 transition">
+          Switch Network
+        </button>
+        <button id="connectBtn" onclick="connectWallet()"
+                class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-black transition shadow-lg shadow-emerald-500/20">
+          Connect Wallet
+        </button>
+      </div>
     </div>
-  </div>
-  <div style="margin-top:12px">
-    <label for="cAddrs">Canlı mod: ek Solana token adresleri (isteğe bağlı, satır veya virgülle)</label>
-    <textarea id="cAddrs" rows="3" placeholder="Solana kontrat adresi, her satıra bir tane"></textarea>
-  </div>
-  <p class="muted small">Veri kaynağı ve başlangıç bakiyesi <em>Sıfırla</em> ile uygulanır. Stop, trailing ve maliyet ayarları anında geçerlidir.</p>
-</div>
+  </header>
 
-<div class="row">
-  <button id="btnRun" class="primary">▶ Otomatik çalıştır</button>
-  <button id="btnStep">⏭ Bir adım</button>
-  <button id="btnReset" class="danger">↺ Sıfırla</button>
-</div>
-<div id="status" class="status"></div>
-<div id="modeNote" class="card modebox"></div>
+  <main class="flex-1">
 
-<div class="kpis">
-  <div class="kpi"><div class="k">Nakit</div><div class="v" id="kCash">—</div></div>
-  <div class="kpi"><div class="k">Toplam değer</div><div class="v" id="kEq">—</div></div>
-  <div class="kpi"><div class="k">Getiri</div><div class="v" id="kRet">—</div></div>
-  <div class="kpi"><div class="k">Açık pozisyon</div><div class="v" id="kOpen">—</div></div>
-  <div class="kpi"><div class="k">Kapanan işlem</div><div class="v" id="kClosed">—</div></div>
-  <div class="kpi"><div class="k">Kazanma oranı</div><div class="v" id="kWin">—</div></div>
-</div>
+    <!-- Hero -->
+    <section id="top" class="relative overflow-hidden">
+      <div class="absolute inset-0 bg-grid pointer-events-none"></div>
+      <div class="hero-glow"></div>
 
-<svg id="chart" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
-<p class="muted small">Grafik: toplam değer (mavi). Kesikli çizgi başlangıç bakiyesi.</p>
+      <div class="relative max-w-6xl mx-auto px-4 pt-16 pb-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-6 space-y-7">
+          <div data-reveal class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            V2 presale live · Robinhood Chain (ID 4663)
+          </div>
 
-<div class="row">
-  <select id="buySel" aria-label="Manuel alım için token"></select>
-  <button id="btnBuy">Al (pozisyon oranı kadar)</button>
-</div>
+          <h1 data-reveal style="--d: 80ms" class="text-4xl sm:text-6xl font-bold leading-[1.05] tracking-tight text-white">
+            Deflationary utility,<br />
+            <span class="text-gradient">secured by contract.</span>
+          </h1>
 
-<p class="sub">Açık pozisyonlar</p>
-<div class="tablewrap">
-<table>
-  <thead><tr><th>Token</th><th>Giriş</th><th>Şimdi</th><th>K/Z</th><th>Stop</th><th>Tutar</th><th></th></tr></thead>
-  <tbody id="posBody"></tbody>
-</table>
-</div>
+          <p data-reveal style="--d: 160ms" class="text-gray-400 text-base sm:text-lg leading-relaxed max-w-xl">
+            OBSIDION ($OBS) V2 is a presale with on-chain soft-cap refund logic, vesting-based claims and a hard 21M burn floor. Every rule lives in the smart contract, not in a promise.
+          </p>
 
-<p class="sub">İzlenen tokenler ve filtre durumu</p>
-<div class="tablewrap">
-<table>
-  <thead><tr><th>Token</th><th>Fiyat</th><th>Likidite</th><th>Kaynak</th><th>Durum</th></tr></thead>
-  <tbody id="tokBody"></tbody>
-</table>
-</div>
+          <div data-reveal style="--d: 240ms" class="flex flex-wrap gap-3">
+            <a href="#how" class="px-5 py-3 rounded-xl bg-white text-black font-semibold text-sm hover:bg-gray-200 transition">How to join</a>
+            <a href="#contracts" class="px-5 py-3 rounded-xl bg-white/5 border border-white/10 text-gray-200 font-semibold text-sm hover:bg-white/10 transition">Verify contracts</a>
+          </div>
+        </div>
 
-<p class="sub">İşlem günlüğü (Logger)</p>
-<div class="tablewrap">
-<table>
-  <thead><tr><th>Saat</th><th>Tür</th><th>Token</th><th>Fiyat</th><th>Tutar</th><th>K/Z</th><th>Neden</th></tr></thead>
-  <tbody id="logBody"></tbody>
-</table>
-</div>
+        <!-- Presale terminal -->
+        <div data-reveal style="--d: 200ms" class="lg:col-span-6 card p-6 sm:p-7 shadow-2xl shadow-emerald-500/5">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-bold text-white">V2 Presale Terminal</h2>
+              <p id="presaleStatusText" class="text-xs text-gray-400 mt-1">Connect your wallet to read contract status.</p>
+            </div>
+            <span id="statusBadge" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">LOADING</span>
+          </div>
 
-<div class="card">
-  <h3>Bu simülatörü nasıl okumalısın</h3>
-  <ul>
-    <li><strong>Canlı modda</strong> token isimleri, fiyatlar ve likidite DexScreener'dan gelir. Ama alım-satım gerçek değildir ve sonuçlar birkaç saatlik bir çalışmada anlamlı olmaz.</li>
-    <li><strong>Otomatik girişler rastgele seçim</strong> yapar. Analyst modülü yoktur, bu yüzden sonuçlar bir stratejiyi değerlendirmez.</li>
-    <li><strong>Sabit %1 maliyet</strong> gerçek kaymayı (slippage) yansıtmaz. Sığ havuzlarda gerçek kayıp çok daha büyük olabilir; bu yüzden simülasyon gerçek işlemden daha iyi görünebilir.</li>
-    <li><strong>Canlı listede</strong> tokenler yeni profil güncellemeleri ve elle eklenen adreslerden gelir. Sniper botların izlediği yeni havuzların birebir aynısı değildir.</li>
-    <li><strong>Demo modda</strong> tokenler ve fiyatlar uydurulmuştur. Yalnızca stop, trailing ve maliyet mekaniğini görmek içindir.</li>
-    <li>Bu sayfadaki sonuçlar performans kanıtı olarak paylaşılmamalıdır.</li>
-    <li>Fiyatlar yalnızca bu sekme açıkken güncellenir. Tarayıcıdan canlı veri çekilemezse "veri alınamadı" mesajı görünür ve o turda işlem yapılmaz.</li>
-  </ul>
-</div>
+          <div class="mt-6 space-y-2">
+            <div class="flex justify-between text-xs">
+              <span class="text-gray-400">Raised <strong id="raisedEthText" class="text-white mono">0.00 ETH</strong></span>
+              <span class="text-gray-400">Hard cap <strong id="hardCapText" class="text-white mono">-- ETH</strong></span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-black/60 overflow-hidden border border-white/10 p-0.5">
+              <div id="progressBar" class="shine h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-gray-500 mono">
+              <span>Soft cap <span id="softCapText">-- ETH</span></span>
+              <span>Price <span id="tokenPriceText">-- ETH / OBS</span></span>
+            </div>
+          </div>
 
-<h2>Kaynaklar</h2>
-<ul>
-  <li><a href="https://www.soliduslabs.com/reports/solana-rug-pulls-pump-dumps-crypto-compliance" target="_blank" rel="noopener">Solidus Labs: 2025 Rug Pull Raporu</a></li>
-  <li><a href="https://arxiv.org/abs/2507.01963" target="_blank" rel="noopener">arXiv:2507.01963: Memecoin ekosistemindeki piyasa manipülasyonları</a></li>
-  <li><a href="https://arxiv.org/abs/2601.08641" target="_blank" rel="noopener">arXiv:2601.08641: Memecoin copy trading için çok ajanlı yaklaşım</a></li>
-  <li><a href="https://github.com/tradeonmeta/pumpfun-sniper" target="_blank" rel="noopener">tradeonmeta/pumpfun-sniper</a></li>
-  <li><a href="https://github.com/thougi/sol-sniper-bot" target="_blank" rel="noopener">thougi/sol-sniper-bot</a></li>
-  <li><a href="https://github.com/Solara-Snipe-Bot/Solara-Snipe-Bot" target="_blank" rel="noopener">Solara-Snipe-Bot</a></li>
-  <li><a href="https://docs.dexscreener.com/api/reference" target="_blank" rel="noopener">DexScreener API dokümantasyonu</a></li>
-</ul>
+          <div class="mt-6 pt-6 border-t border-white/10 space-y-3">
+            <div class="flex justify-between text-xs text-gray-400">
+              <span>You pay (ETH, Robinhood L2)</span>
+              <span>Wallet <span id="walletBalanceText" class="mono text-gray-200">0.0000 ETH</span></span>
+            </div>
+            <div class="relative">
+              <input id="ethAmountInput" type="number" step="0.0001" min="0" placeholder="0.05" oninput="calculateTokens()"
+                     class="w-full px-4 py-3.5 rounded-2xl bg-black/60 border border-white/15 text-lg font-bold mono text-white focus:outline-none focus:border-emerald-400" />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 text-gray-200">ETH</span>
+            </div>
+            <div class="flex justify-between items-center px-3 py-2.5 rounded-xl bg-black/40 border border-white/5 text-xs">
+              <span class="text-gray-400">You receive (est.)</span>
+              <span id="estimatedObsText" class="font-bold mono text-emerald-400 text-sm">0.00 $OBS</span>
+            </div>
+            <div class="flex justify-between text-[11px] text-gray-500">
+              <span>Min buy <span id="minBuyText" class="mono">-- ETH</span></span>
+              <span id="activeRefDisplay" class="mono text-emerald-400/80">Ref: None</span>
+            </div>
+            <button id="buyBtn" onclick="buyObsTokens()"
+                    class="w-full py-3.5 rounded-2xl font-bold bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-black transition shadow-lg shadow-emerald-500/20">
+              Buy $OBS
+            </button>
+          </div>
 
-<footer>
-  Bu sayfa yalnızca bilgilendirme ve sanal bakiye ile deneme amaçlıdır. Yatırım, hukuk veya vergi tavsiyesi değildir.
-</footer>
+          <div class="mt-6 p-4 rounded-2xl bg-black/45 border border-white/10">
+            <div class="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-3">Your allocation</div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div><span class="text-gray-500 block">Contributed</span><span id="userContributedText" class="font-bold mono text-white text-sm">0.0000 ETH</span></div>
+              <div><span class="text-gray-500 block">Purchased</span><span id="userPurchasedText" class="font-bold mono text-emerald-400 text-sm">0.00 $OBS</span></div>
+              <div><span class="text-gray-500 block">Claimed</span><span id="userClaimedText" class="font-bold mono text-gray-300 text-sm">0.00 $OBS</span></div>
+              <div><span class="text-gray-500 block">Claimable now</span><span id="userClaimableText" class="font-bold mono text-cyan-400 text-sm">0.00 $OBS</span></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-4">
+              <button onclick="claimObs()" class="py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 transition">Claim $OBS</button>
+              <button onclick="claimEthRefund()" class="py-2.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 transition">Claim Refund</button>
+            </div>
+          </div>
 
-</main>
+          <p id="txFeedback" class="mt-4 text-xs text-center mono text-amber-300 min-h-[18px]"></p>
+        </div>
+      </div>
+    </section>
 
-<script>
-(function () {
-  const KEY = 'memecoin-paper-v2';
-  const DS = 'https://api.dexscreener.com';
-  const TICK_MS = 5000;
-  const DISCOVER_MS = 5 * 60 * 1000;
-  const WATCH_CAP = 40;
-  const SOL_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-  const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ESC[ch]);
-  const $ = id => document.getElementById(id);
-  const fmtMoney = n => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const fmtPct = n => (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
-  const fmtPrice = p => (p == null ? '—' : Number(p).toPrecision(3));
-  const ORIGIN_LABEL = { discovered: 'Yeni profil', manual: 'Elle eklendi', demo: 'Demo' };
+    <!-- Ticker -->
+    <div class="ticker-wrap">
+      <div class="ticker">
+        <span>V2 Presale Live</span><span class="dot">●</span>
+        <span>Robinhood Chain · ID 4663</span><span class="dot">●</span>
+        <span>21,000,000 OBS Burn Floor</span><span class="dot">●</span>
+        <span>Soft-Cap Refund Logic</span><span class="dot">●</span>
+        <span>Vesting-Based Claims</span><span class="dot">●</span>
+        <span>On-Chain Referral Tracking</span><span class="dot">●</span>
+        <span>V2 Presale Live</span><span class="dot">●</span>
+        <span>Robinhood Chain · ID 4663</span><span class="dot">●</span>
+        <span>21,000,000 OBS Burn Floor</span><span class="dot">●</span>
+        <span>Soft-Cap Refund Logic</span><span class="dot">●</span>
+        <span>Vesting-Based Claims</span><span class="dot">●</span>
+        <span>On-Chain Referral Tracking</span><span class="dot">●</span>
+      </div>
+    </div>
 
-  let S = null;
-  let timer = null;
-  let busy = false;
+    <!-- Key figures -->
+    <section class="max-w-6xl mx-auto px-4 py-20">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div data-reveal class="card p-7">
+          <div class="text-xs uppercase tracking-widest text-gray-500">Burn floor</div>
+          <div class="mt-3 text-4xl font-bold text-white mono"><span data-count="21000000">21,000,000</span></div>
+          <div class="mt-2 text-sm text-gray-400">OBS hard deflationary floor</div>
+        </div>
+        <div data-reveal style="--d: 100ms" class="card p-7">
+          <div class="text-xs uppercase tracking-widest text-gray-500">Network</div>
+          <div class="mt-3 text-4xl font-bold text-white mono">Robinhood L2</div>
+          <div class="mt-2 text-sm text-gray-400">Chain ID <span class="text-emerald-400 mono">4663</span></div>
+        </div>
+        <div data-reveal style="--d: 200ms" class="card p-7">
+          <div class="text-xs uppercase tracking-widest text-gray-500">Buyer protection</div>
+          <div class="mt-3 text-4xl font-bold text-emerald-400">Refund</div>
+          <div class="mt-2 text-sm text-gray-400">Enabled on-chain if soft cap is unmet</div>
+        </div>
+      </div>
+    </section>
 
-  function parseSolAddrs(str) {
-    return [...new Set(String(str || '').split(/[\s,;]+/).filter(s => SOL_RE.test(s)))];
-  }
+    <!-- How to join -->
+    <section id="how" class="max-w-6xl mx-auto px-4 py-20">
+      <div data-reveal class="max-w-2xl">
+        <div class="text-xs uppercase tracking-widest text-emerald-400 mono">Participation</div>
+        <h2 class="mt-3 text-3xl sm:text-4xl font-bold text-white">Three steps to join the presale</h2>
+      </div>
+      <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div data-reveal class="card p-7">
+          <div class="mono text-emerald-400 text-sm">01</div>
+          <h3 class="mt-4 text-lg font-semibold text-white">Connect your wallet</h3>
+          <p class="mt-2 text-sm text-gray-400 leading-relaxed">Use any EVM wallet. You will be prompted to switch to Robinhood Chain (ID 4663) if needed.</p>
+        </div>
+        <div data-reveal style="--d: 100ms" class="card p-7">
+          <div class="mono text-emerald-400 text-sm">02</div>
+          <h3 class="mt-4 text-lg font-semibold text-white">Contribute ETH</h3>
+          <p class="mt-2 text-sm text-gray-400 leading-relaxed">Enter an amount above the minimum buy. The terminal shows your estimated $OBS before you confirm.</p>
+        </div>
+        <div data-reveal style="--d: 200ms" class="card p-7">
+          <div class="mono text-emerald-400 text-sm">03</div>
+          <h3 class="mt-4 text-lg font-semibold text-white">Claim or refund</h3>
+          <p class="mt-2 text-sm text-gray-400 leading-relaxed">Claim vested $OBS as the schedule opens. If the soft cap is not reached, claim your ETH refund directly from the contract.</p>
+        </div>
+      </div>
+    </section>
 
-  function readCfg() {
-    const n = id => parseFloat($(id).value) || 0;
-    return {
-      startBal: n('cStart'),
-      posPct: n('cPos'),
-      stopPct: n('cStop'),
-      trailAct: n('cTrailAct'),
-      trailDist: n('cTrailDist'),
-      feePct: n('cFee'),
-      maxPos: Math.max(1, Math.round(n('cMaxPos'))),
-      minLiq: n('cMinLiq'),
-      source: $('cSource').value,
-      addrs: $('cAddrs').value
-    };
-  }
+    <!-- Tokenomics -->
+    <section id="tokenomics" class="max-w-6xl mx-auto px-4 py-20">
+      <div data-reveal class="max-w-2xl">
+        <div class="text-xs uppercase tracking-widest text-emerald-400 mono">Tokenomics</div>
+        <h2 class="mt-3 text-3xl sm:text-4xl font-bold text-white">Supply and allocation</h2>
+        <p class="mt-3 text-gray-400">Allocation percentages are shown from the token contract and vesting configuration.</p>
+      </div>
+      <div class="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-5">
+        <div data-reveal class="card p-6">
+          <div class="text-xs uppercase tracking-widest text-gray-500">Presale</div>
+          <div class="mt-3 text-2xl font-bold mono text-white">[%]</div>
+        </div>
+        <div data-reveal style="--d: 80ms" class="card p-6">
+          <div class="text-xs uppercase tracking-widest text-gray-500">Liquidity</div>
+          <div class="mt-3 text-2xl font-bold mono text-white">[%]</div>
+        </div>
+        <div data-reveal style="--d: 160ms" class="card p-6">
+          <div class="text-xs uppercase tracking-widest text-gray-500">Team (vested)</div>
+          <div class="mt-3 text-2xl font-bold mono text-white">[%]</div>
+        </div>
+        <div data-reveal style="--d: 240ms" class="card p-6">
+          <div class="text-xs uppercase tracking-widest text-gray-500">Ecosystem</div>
+          <div class="mt-3 text-2xl font-bold mono text-white">[%]</div>
+        </div>
+      </div>
+      <p class="mt-6 text-xs mono text-amber-300">[PLACEHOLDER: fill in allocation percentages from your token contract before launch]</p>
+    </section>
 
-  function setStatus(msg) { $('status').textContent = msg; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-  function load() { try { const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+    <!-- Roadmap -->
+    <section id="roadmap" class="max-w-6xl mx-auto px-4 py-20">
+      <div data-reveal class="max-w-2xl">
+        <div class="text-xs uppercase tracking-widest text-emerald-400 mono">Roadmap</div>
+        <h2 class="mt-3 text-3xl sm:text-4xl font-bold text-white">What comes next</h2>
+      </div>
+      <div class="mt-12 tl max-w-3xl">
+        <div data-reveal class="tl-line"></div>
 
-  function held(tokenId) { return S.positions.some(p => p.tokenId === tokenId); }
-  function tokById(id) { return S.tokens.find(t => t.id === id); }
+        <div data-reveal class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="card p-6">
+            <div class="text-xs mono text-emerald-400">PHASE 01 · NOW</div>
+            <h3 class="mt-2 text-lg font-semibold text-white">V2 Presale</h3>
+            <p class="mt-2 text-sm text-gray-400">Contributions run through the V2 presale contract on Robinhood Chain, with soft-cap and hard-cap rules enforced on-chain.</p>
+          </div>
+        </div>
 
-  function newDemoToken() {
-    S.demoCounter++;
-    return {
-      id: 'd' + S.seq++,
-      symbol: 'DEMO-' + String(S.demoCounter).padStart(2, '0'),
-      name: '',
-      address: null,
-      origin: 'demo',
-      price: Math.pow(10, -6 + Math.random() * 3),
-      liq: 5000 + Math.random() * 195000,
-      rugged: false,
-      stale: false
-    };
-  }
+        <div data-reveal class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="card p-6">
+            <div class="text-xs mono text-gray-500">PHASE 02 · [DATE]</div>
+            <h3 class="mt-2 text-lg font-semibold text-white">Token Generation & Vesting Claims</h3>
+            <p class="mt-2 text-sm text-gray-400">$OBS claims open according to the vesting schedule in the contract.</p>
+          </div>
+        </div>
 
-  function newLiveToken(addr, origin) {
-    return {
-      id: 'x' + S.seq++,
-      symbol: addr.slice(0, 6) + '…',
-      name: '',
-      address: addr,
-      origin: origin,
-      price: null,
-      liq: 0,
-      rugged: false,
-      stale: true
-    };
-  }
+        <div data-reveal class="tl-item">
+          <span class="tl-dot"></span>
+          <div class="card p-6">
+            <div class="text-xs mono text-gray-500">PHASE 03 · [DATE]</div>
+            <h3 class="mt-2 text-lg font-semibold text-white">[Your next milestone]</h3>
+            <p class="mt-2 text-sm text-gray-400">[Describe the goal, e.g. utility launch or community programs]</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  function fresh(c) {
-    S = {
-      source: c.source,
-      startBal: c.startBal,
-      cash: c.startBal,
-      tokens: [],
-      positions: [],
-      trades: [],
-      eq: [c.startBal],
-      seq: 1,
-      demoCounter: 0,
-      lastUpdate: null,
-      lastDiscover: 0,
-      note: ''
-    };
-    if (c.source === 'demo') {
-      for (let i = 0; i < 8; i++) S.tokens.push(newDemoToken());
-    } else {
-      for (const a of parseSolAddrs(c.addrs)) S.tokens.push(newLiveToken(a, 'manual'));
+    <!-- Contracts -->
+    <section id="contracts" class="max-w-6xl mx-auto px-4 py-20">
+      <div data-reveal class="max-w-2xl">
+        <div class="text-xs uppercase tracking-widest text-emerald-400 mono">Verify</div>
+        <h2 class="mt-3 text-3xl sm:text-4xl font-bold text-white">Official smart contracts</h2>
+        <p class="mt-3 text-gray-400">Only interact with the addresses listed here. Check each one on the block explorer before sending funds.</p>
+      </div>
+      <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div data-reveal class="card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="text-xs text-gray-500">V2 Presale Contract</div>
+            <div class="mono text-sm text-emerald-400 break-all mt-1">0xe968f7D5D4757109497060213759E97e4e513a17</div>
+          </div>
+          <button onclick="copyText('0xe968f7D5D4757109497060213759E97e4e513a17', this)"
+                  class="shrink-0 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-300 border border-white/10">Copy</button>
+        </div>
+        <div data-reveal style="--d: 100ms" class="card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="text-xs text-gray-500">$OBS Token Contract</div>
+            <div class="mono text-sm text-cyan-400 break-all mt-1">0xe3A58EeB751aCa0c8f158EcF93328fe94DE909F6</div>
+          </div>
+          <button onclick="copyText('0xe3A58EeB751aCa0c8f158EcF93328fe94DE909F6', this)"
+                  class="shrink-0 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-300 border border-white/10">Copy</button>
+        </div>
+      </div>
+
+      <div data-reveal class="card mt-5 p-6 space-y-3">
+        <div class="text-sm font-semibold text-white">Your referral link</div>
+        <p class="text-xs text-gray-400">Connect your wallet to generate a link. Purchases made through it record referral volume in the V2 contract.</p>
+        <div class="flex gap-2">
+          <input id="refLinkInput" type="text" readonly value="Connect wallet to generate referral link..."
+                 class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/10 text-xs mono text-gray-300 focus:outline-none" />
+          <button onclick="copyRefLink(this)"
+                  class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold shrink-0">Copy</button>
+        </div>
+        <div class="text-xs text-gray-500">Your ref volume: <span id="userRefVol" class="mono text-emerald-400">0.00 ETH</span></div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="max-w-3xl mx-auto px-4 py-20">
+      <div data-reveal class="text-center">
+        <div class="text-xs uppercase tracking-widest text-emerald-400 mono">FAQ</div>
+        <h2 class="mt-3 text-3xl sm:text-4xl font-bold text-white">Common questions</h2>
+      </div>
+      <div class="mt-10 space-y-3">
+        <details data-reveal class="card group p-5">
+          <summary class="flex items-center justify-between cursor-pointer text-white font-medium">
+            How do I buy $OBS?
+            <span class="faq-icon text-emerald-400 text-xl leading-none">+</span>
+          </summary>
+          <p class="mt-3 text-sm text-gray-400 leading-relaxed">Connect a wallet, switch to Robinhood Chain (ID 4663), enter an ETH amount above the minimum buy and confirm the transaction. The estimate in the terminal updates as you type.</p>
+        </details>
+        <details data-reveal class="card group p-5">
+          <summary class="flex items-center justify-between cursor-pointer text-white font-medium">
+            What happens if the soft cap is not reached?
+            <span class="faq-icon text-emerald-400 text-xl leading-none">+</span>
+          </summary>
+          <p class="mt-3 text-sm text-gray-400 leading-relaxed">The V2 contract enables refunds in that case, and the Claim Refund button becomes active. Read the contract logic on the explorer to confirm exactly how it works.</p>
+        </details>
+        <details data-reveal class="card group p-5">
+          <summary class="flex items-center justify-between cursor-pointer text-white font-medium">
+            When can I claim $OBS?
+            <span class="faq-icon text-emerald-400 text-xl leading-none">+</span>
+          </summary>
+          <p class="mt-3 text-sm text-gray-400 leading-relaxed">Claims follow the vesting schedule set in the contract. Your claimable amount is shown in the allocation panel.</p>
+        </details>
+        <details data-reveal class="card group p-5">
+          <summary class="flex items-center justify-between cursor-pointer text-white font-medium">
+            How do I get ETH on Robinhood Chain?
+            <span class="faq-icon text-emerald-400 text-xl leading-none">+</span>
+          </summary>
+          <p class="mt-3 text-sm text-gray-400 leading-relaxed">Use the bridge link in the header to move ETH to Robinhood Chain. Double-check the URL yourself before connecting a wallet.</p>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 py-10 text-sm text-gray-500">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-5">
+      <div class="text-center md:text-left">
+        <div class="font-semibold text-gray-300">OBSIDION ($OBS)</div>
+        <div class="text-xs mt-1">© 2026 · Built on Robinhood Chain (ID 4663)</div>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="https://t.me/obsidiontoken" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition">Telegram</a>
+        <a href="https://relay.link/bridge" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition">Bridge</a>
+        <a href="#contracts" class="hover:text-emerald-400 transition">Contracts</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const PRESALE_ADDRESS = "0xe968f7D5D4757109497060213759E97e4e513a17";
+    const TARGET_CHAIN_ID_DEC = 4663;
+    const TARGET_CHAIN_ID_HEX = "0x1237"; // 4663 in hex
+
+    const PRESALE_ABI = [
+      "function tokenPriceWei() view returns (uint256)",
+      "function minContributionWei() view returns (uint256)",
+      "function softCapWei() view returns (uint256)",
+      "function hardCapWei() view returns (uint256)",
+      "function totalRaisedWei() view returns (uint256)",
+      "function totalTokensSold() view returns (uint256)",
+      "function presaleActive() view returns (bool)",
+      "function presaleFinalized() view returns (bool)",
+      "function refundEnabled() view returns (bool)",
+      "function buyers(address) view returns (uint256 ethContributed, uint256 tokensPurchased, uint256 tokensClaimed, uint256 referralVolumeWei)",
+      "function getClaimableAmount(address user) view returns (uint256)",
+      "function buyTokens(address referrer) payable",
+      "function claimTokens()",
+      "function claimRefund()"
+    ];
+
+    let provider, signer, userAddress, presaleContract;
+    let currentPriceWei = 0n;
+
+    function getReferrerFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get("ref");
+      if (ref && ethers.isAddress(ref)) return ref;
+      return "0x0000000000000000000000000000000000000000";
     }
-    return S;
-  }
 
-  function pushTrade(o) {
-    S.trades.unshift(Object.assign({ t: Date.now() }, o));
-    if (S.trades.length > 200) S.trades.length = 200;
-  }
-
-  function equity() {
-    return S.cash + S.positions.reduce((sum, p) => {
-      const t = tokById(p.tokenId);
-      return sum + p.qty * (t && t.price != null ? t.price : p.entry);
-    }, 0);
-  }
-
-  // Demo: sahte fiyatlar, yalnızca mekanik testi için
-  function updateDemo() {
-    for (const t of S.tokens) {
-      if (t.rugged) { t.price *= 0.97; continue; }
-      if (Math.random() < 0.003) {
-        t.rugged = true;
-        t.price *= 0.05;
-        pushTrade({ side: 'OLAY', symbol: t.symbol, price: t.price, amount: null, pnl: null, reason: 'Likidite çekildi (demo rug)' });
-        continue;
+    window.addEventListener("DOMContentLoaded", () => {
+      const ref = getReferrerFromUrl();
+      if (ref !== "0x0000000000000000000000000000000000000000") {
+        document.getElementById("activeRefDisplay").textContent = `Ref: ${ref.slice(0, 6)}...${ref.slice(-4)}`;
       }
-      t.price *= Math.exp((Math.random() * 2 - 1) * 0.15);
-      t.liq = Math.max(1000, t.liq * (1 + (Math.random() * 2 - 1) * 0.05));
-    }
-    S.tokens = S.tokens.filter(t => !t.rugged || held(t.id));
-    while (S.tokens.filter(t => !t.rugged).length < 8) S.tokens.push(newDemoToken());
-  }
+      if (window.ethereum) {
+        window.ethereum.on("accountsChanged", () => window.location.reload());
+        window.ethereum.on("chainChanged", () => window.location.reload());
+      }
+    });
 
-  // Canlı: yeni güncellenen Solana profillerinden token listesi
-  async function discover() {
-    const res = await fetch(DS + '/token-profiles/latest/v1');
-    if (!res.ok) throw new Error('profil listesi yanıt kodu ' + res.status);
-    const items = await res.json();
-    const sol = [...new Set((Array.isArray(items) ? items : [])
-      .filter(x => x && x.chainId === 'solana' && SOL_RE.test(x.tokenAddress || ''))
-      .map(x => x.tokenAddress))];
-    S.tokens = S.tokens.filter(t => held(t.id) || t.origin === 'manual');
-    for (const a of sol) {
-      if (S.tokens.length >= WATCH_CAP) break;
-      if (!S.tokens.some(t => t.address === a)) S.tokens.push(newLiveToken(a, 'discovered'));
-    }
-  }
-
-  async function updateLive(c) {
-    const now = Date.now();
-    if (now - S.lastDiscover > DISCOVER_MS) {
-      S.lastDiscover = now;
+    async function connectWallet() {
+      if (!window.ethereum) {
+        setFeedback("MetaMask or Web3 wallet not detected.");
+        return;
+      }
       try {
-        await discover();
-        S.note = '';
-      } catch (e) {
-        S.note = 'Yeni profil listesi alınamadı (' + e.message + '); mevcut liste kullanılıyor.';
+        provider = new ethers.BrowserProvider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = await provider.getSigner();
+        userAddress = await signer.getAddress();
+
+        document.getElementById("connectBtn").textContent = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
+        const refUrl = `${window.location.origin}${window.location.pathname}?ref=${userAddress}`;
+        document.getElementById("refLinkInput").value = refUrl;
+
+        const network = await provider.getNetwork();
+        if (Number(network.chainId) !== TARGET_CHAIN_ID_DEC) {
+          document.getElementById("switchNetworkBtn").classList.remove("hidden");
+          setFeedback("Wrong network! Please switch to Robinhood Chain (4663).");
+          return;
+        }
+
+        document.getElementById("switchNetworkBtn").classList.add("hidden");
+        presaleContract = new ethers.Contract(PRESALE_ADDRESS, PRESALE_ABI, signer);
+        await loadContractData();
+      } catch (err) {
+        setFeedback(err.shortMessage || err.message || "Connection failed.");
       }
     }
 
-    const manual = parseSolAddrs(c.addrs);
-    S.tokens = S.tokens.filter(t => held(t.id) || t.origin === 'discovered' || manual.includes(t.address));
-    for (const a of manual) {
-      if (!S.tokens.some(t => t.address === a)) S.tokens.push(newLiveToken(a, 'manual'));
-    }
-
-    if (!S.tokens.length) throw new Error('izlenecek token yok (profil listesi boş ve adres girilmemiş)');
-
-    for (let i = 0; i < S.tokens.length; i += 30) {
-      const chunk = S.tokens.slice(i, i + 30);
-      const res = await fetch(DS + '/tokens/v1/solana/' + chunk.map(t => t.address).join(','));
-      if (!res.ok) throw new Error('fiyat isteği yanıt kodu ' + res.status);
-      const data = await res.json();
-      const pairs = Array.isArray(data) ? data : (data && Array.isArray(data.pairs) ? data.pairs : []);
-      for (const t of chunk) {
-        const matches = pairs.filter(p => p.baseToken && p.baseToken.address === t.address);
-        matches.sort((x, y) => ((y.liquidity && y.liquidity.usd) || 0) - ((x.liquidity && x.liquidity.usd) || 0));
-        const best = matches[0];
-        const price = best ? parseFloat(best.priceUsd) : NaN;
-        if (Number.isFinite(price) && price > 0) {
-          t.price = price;
-          t.liq = (best.liquidity && best.liquidity.usd) || 0;
-          t.symbol = best.baseToken.symbol || t.symbol;
-          t.name = best.baseToken.name || '';
-          t.stale = false;
-        } else {
-          t.stale = true;
+    async function switchToRobinhoodChain() {
+      if (!window.ethereum) return;
+      try {
+        await window.ethereum.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: TARGET_CHAIN_ID_HEX }]
+        });
+      } catch (switchError) {
+        if (switchError.code === 4902) {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [{
+              chainId: TARGET_CHAIN_ID_HEX,
+              chainName: "Robinhood Chain",
+              nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+              rpcUrls: ["https://rpc.robinhoodchain.com"],
+              blockExplorerUrls: ["https://explorer.robinhoodchain.com"]
+            }]
+          });
         }
       }
     }
-  }
 
-  function buy(t, c) {
-    if (!t || t.price == null) return 'Fiyat verisi yok';
-    if (t.rugged) return 'Token elendi (rug)';
-    if (t.stale) return 'Veri eski, giriş yapılmadı';
-    if (t.liq < c.minLiq) return 'Likidite eşiğin altında (' + fmtMoney(c.minLiq) + ')';
-    if (held(t.id)) return 'Bu token için zaten açık pozisyon var';
-    if (S.positions.length >= c.maxPos) return 'Maksimum pozisyon sayısına ulaşıldı';
-    const amount = equity() * c.posPct / 100;
-    if (amount < 1) return 'Pozisyon tutarı çok küçük';
-    if (amount > S.cash) return 'Yetersiz nakit';
-    S.cash -= amount;
-    S.positions.push({
-      id: 'p' + S.seq++,
-      tokenId: t.id,
-      symbol: t.symbol,
-      entry: t.price,
-      peak: t.price,
-      trailing: false,
-      cost: amount,
-      qty: amount * (1 - c.feePct / 100) / t.price,
-      openedAt: Date.now()
-    });
-    pushTrade({ side: 'AL', symbol: t.symbol, price: t.price, amount: amount, pnl: null, reason: 'Giriş (sanal)' });
-    return null;
-  }
+    async function loadContractData() {
+      if (!presaleContract || !userAddress) return;
+      try {
+        const [
+          priceWei, minBuyWei, softCapWei, hardCapWei, raisedWei,
+          isActive, isFinalized, isRefund, buyerData, claimableWei, ethBal
+        ] = await Promise.all([
+          presaleContract.tokenPriceWei(),
+          presaleContract.minContributionWei(),
+          presaleContract.softCapWei(),
+          presaleContract.hardCapWei(),
+          presaleContract.totalRaisedWei(),
+          presaleContract.presaleActive(),
+          presaleContract.presaleFinalized(),
+          presaleContract.refundEnabled(),
+          presaleContract.buyers(userAddress),
+          presaleContract.getClaimableAmount(userAddress),
+          provider.getBalance(userAddress)
+        ]);
 
-  function closePos(pos, price, reason, c) {
-    const net = pos.qty * price * (1 - c.feePct / 100);
-    S.cash += net;
-    S.positions = S.positions.filter(p => p.id !== pos.id);
-    pushTrade({ side: 'SAT', symbol: pos.symbol, price: price, amount: net, pnl: net - pos.cost, reason: reason });
-  }
+        currentPriceWei = priceWei;
 
-  function checkExits(c) {
-    for (const pos of [...S.positions]) {
-      const t = tokById(pos.tokenId);
-      if (!t || t.price == null) continue;
-      const p = t.price;
-      pos.peak = Math.max(pos.peak, p);
-      const pnl = (p / pos.entry - 1) * 100;
-      if (!pos.trailing && pnl >= c.trailAct) pos.trailing = true;
-      if (!pos.trailing && pnl <= -c.stopPct) {
-        closePos(pos, p, 'Stop (' + fmtPct(pnl) + ')', c);
-      } else if (pos.trailing && p <= pos.peak * (1 - c.trailDist / 100)) {
-        closePos(pos, p, 'Trailing stop', c);
+        document.getElementById("walletBalanceText").textContent = `${Number(ethers.formatEther(ethBal)).toFixed(4)} ETH`;
+        document.getElementById("raisedEthText").textContent = `${Number(ethers.formatEther(raisedWei)).toFixed(4)} ETH`;
+        document.getElementById("hardCapText").textContent = `${Number(ethers.formatEther(hardCapWei)).toFixed(2)} ETH`;
+        document.getElementById("softCapText").textContent = `${Number(ethers.formatEther(softCapWei)).toFixed(2)} ETH`;
+        document.getElementById("minBuyText").textContent = `${ethers.formatEther(minBuyWei)} ETH`;
+        document.getElementById("tokenPriceText").textContent = `${ethers.formatEther(priceWei)} ETH`;
+
+        const pct = hardCapWei > 0n ? Number((raisedWei * 10000n) / hardCapWei) / 100 : 0;
+        document.getElementById("progressBar").style.width = `${Math.min(pct, 100)}%`;
+
+        const badge = document.getElementById("statusBadge");
+        const statusDesc = document.getElementById("presaleStatusText");
+        if (isRefund) {
+          badge.textContent = "REFUND OPEN";
+          badge.className = "shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+          statusDesc.textContent = "Soft cap unmet. Contributors can claim full ETH refunds.";
+        } else if (isFinalized) {
+          badge.textContent = "FINALIZED / TGE";
+          badge.className = "shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
+          statusDesc.textContent = "Presale completed. Token claims active per vesting schedule.";
+        } else if (isActive) {
+          badge.textContent = "LIVE NOW";
+          badge.className = "shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+          statusDesc.textContent = "Accepting ETH contributions on Robinhood Chain.";
+        } else {
+          badge.textContent = "PAUSED";
+          badge.className = "shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+          statusDesc.textContent = "Presale is currently paused by admin.";
+        }
+
+        document.getElementById("userContributedText").textContent = `${Number(ethers.formatEther(buyerData.ethContributed)).toFixed(4)} ETH`;
+        document.getElementById("userPurchasedText").textContent = `${Number(ethers.formatEther(buyerData.tokensPurchased)).toLocaleString()} $OBS`;
+        document.getElementById("userClaimedText").textContent = `${Number(ethers.formatEther(buyerData.tokensClaimed)).toLocaleString()} $OBS`;
+        document.getElementById("userClaimableText").textContent = `${Number(ethers.formatEther(claimableWei)).toLocaleString()} $OBS`;
+        document.getElementById("userRefVol").textContent = `${Number(ethers.formatEther(buyerData.referralVolumeWei)).toFixed(4)} ETH`;
+        setFeedback("");
+      } catch (err) {
+        setFeedback("Connected, but could not read contract state. Check RPC/Network.");
       }
     }
-  }
 
-  function autoEnter(c) {
-    const cands = S.tokens.filter(t => t.price != null && !t.stale && !t.rugged && t.liq >= c.minLiq && !held(t.id));
-    if (!cands.length) return;
-    buy(cands[Math.floor(Math.random() * cands.length)], c);
-  }
-
-  async function tick() {
-    if (busy) return;
-    busy = true;
-    const c = readCfg();
-    try {
-      if (S.source === 'live') await updateLive(c);
-      else updateDemo();
-      checkExits(c);
-      if (timer && S.positions.length < c.maxPos && Math.random() < 0.5) autoEnter(c);
-      S.eq.push(equity());
-      if (S.eq.length > 300) S.eq.splice(0, S.eq.length - 300);
-      S.lastUpdate = Date.now();
-      const prefix = S.source === 'live'
-        ? 'Canlı veri · izlenen token: ' + S.tokens.length + ' · '
-        : 'Demo · ';
-      setStatus(prefix + 'son güncelleme ' + new Date().toLocaleTimeString('tr-TR') + (S.note ? ' · ' + S.note : ''));
-    } catch (err) {
-      setStatus('Veri alınamadı, bu turda işlem yapılmadı: ' + err.message);
-    } finally {
-      busy = false;
-      save();
-      render();
-    }
-  }
-
-  function toggleRun() {
-    if (timer) {
-      clearInterval(timer);
-      timer = null;
-      $('btnRun').textContent = '▶ Otomatik çalıştır';
-      setStatus('Durduruldu.');
-      return;
-    }
-    timer = setInterval(tick, TICK_MS);
-    $('btnRun').textContent = '⏸ Durdur';
-    tick();
-  }
-
-  function resetSim() {
-    if (timer) toggleRun();
-    fresh(readCfg());
-    setStatus('Sıfırlandı. Başlangıç bakiyesi: ' + fmtMoney(S.startBal) + ' (sanal)');
-    save();
-    render();
-  }
-
-  function drawChart() {
-    const svg = $('chart');
-    const pts = S.eq;
-    if (pts.length < 2) { svg.innerHTML = ''; return; }
-    const W = 600, H = 120;
-    const min = Math.min(...pts, S.startBal);
-    const max = Math.max(...pts, S.startBal);
-    const span = (max - min) || 1;
-    const y = v => H - ((v - min) / span) * (H - 10) - 5;
-    const line = pts.map((v, i) => (i / (pts.length - 1)) * W + ',' + y(v)).join(' ');
-    svg.innerHTML =
-      '<line x1="0" x2="' + W + '" y1="' + y(S.startBal) + '" y2="' + y(S.startBal) + '" stroke="#8b98a5" stroke-dasharray="4 4" stroke-width="1"/>' +
-      '<polyline fill="none" stroke="#4cc9f0" stroke-width="2" points="' + line + '"/>';
-  }
-
-  function render() {
-    const c = readCfg();
-    const eq = equity();
-    const ret = (eq / S.startBal - 1) * 100;
-    const closed = S.trades.filter(t => t.side === 'SAT');
-    const wins = closed.filter(t => t.pnl > 0).length;
-
-    $('modeNote').textContent = S.source === 'live'
-      ? 'Canlı mod: token isimleri, fiyatlar ve likidite DexScreener\'dan gelir. Para sanaldır; hiçbir gerçek alım-satım yapılmaz.'
-      : 'Demo mod: tokenler ve fiyatlar uydurulmuştur. Yalnızca stop, trailing ve maliyet mekaniğini denemek içindir.';
-
-    $('kCash').textContent = fmtMoney(S.cash);
-    $('kEq').textContent = fmtMoney(eq);
-    $('kRet').textContent = fmtPct(ret);
-    $('kRet').className = 'v ' + (ret >= 0 ? 'pos' : 'neg');
-    $('kOpen').textContent = S.positions.length;
-    $('kClosed').textContent = closed.length;
-    $('kWin').textContent = closed.length ? Math.round(wins / closed.length * 100) + '%' : '—';
-
-    $('posBody').innerHTML = S.positions.length
-      ? S.positions.map(p => {
-          const t = tokById(p.tokenId);
-          const cur = t && t.price != null ? t.price : p.entry;
-          const pnl = (cur / p.entry - 1) * 100;
-          return '<tr>' +
-            '<td>' + esc(p.symbol) + '</td>' +
-            '<td>' + fmtPrice(p.entry) + '</td>' +
-            '<td>' + fmtPrice(cur) + '</td>' +
-            '<td class="' + (pnl >= 0 ? 'pos' : 'neg') + '">' + fmtPct(pnl) + '</td>' +
-            '<td>' + (p.trailing ? 'İz süren stop' : 'Sabit stop −' + c.stopPct + '%') + '</td>' +
-            '<td>' + fmtMoney(p.cost) + '</td>' +
-            '<td><button data-sell="' + esc(p.id) + '">Sat</button></td>' +
-            '</tr>';
-        }).join('')
-      : '<tr><td colspan="7" class="muted">Açık pozisyon yok</td></tr>';
-
-    $('tokBody').innerHTML = S.tokens.length
-      ? S.tokens.map(t => {
-          const durum = t.rugged ? 'RUG'
-            : t.price == null ? 'fiyat yok'
-            : t.stale ? 'eski veri'
-            : t.liq < c.minLiq ? 'elendi (likidite)'
-            : 'uygun';
-          const name = t.name ? ' <span class="muted small">' + esc(t.name) + '</span>' : '';
-          return '<tr>' +
-            '<td>' + esc(t.symbol) + name + '</td>' +
-            '<td>' + fmtPrice(t.price) + '</td>' +
-            '<td>' + fmtMoney(t.liq) + '</td>' +
-            '<td>' + esc(ORIGIN_LABEL[t.origin] || '') + '</td>' +
-            '<td>' + durum + '</td>' +
-            '</tr>';
-        }).join('')
-      : '<tr><td colspan="5" class="muted">Token yok</td></tr>';
-
-    $('logBody').innerHTML = S.trades.length
-      ? S.trades.slice(0, 30).map(t => {
-          const cls = t.pnl > 0 ? 'pos' : t.pnl < 0 ? 'neg' : '';
-          return '<tr>' +
-            '<td>' + new Date(t.t).toLocaleTimeString('tr-TR') + '</td>' +
-            '<td>' + esc(t.side) + '</td>' +
-            '<td>' + esc(t.symbol) + '</td>' +
-            '<td>' + fmtPrice(t.price) + '</td>' +
-            '<td>' + (t.amount != null ? fmtMoney(t.amount) : '—') + '</td>' +
-            '<td class="' + cls + '">' + (t.pnl != null ? fmtMoney(t.pnl) : '—') + '</td>' +
-            '<td class="wrap">' + esc(t.reason) + '</td>' +
-            '</tr>';
-        }).join('')
-      : '<tr><td colspan="7" class="muted">Henüz işlem yok</td></tr>';
-
-    const list = S.tokens.filter(t => t.price != null && !t.rugged);
-    const key = list.map(t => t.id).join('|');
-    const sel = $('buySel');
-    if (sel.dataset.key !== key) {
-      sel.innerHTML = list.map(t =>
-        '<option value="' + esc(t.id) + '">' + esc(t.symbol) + ' · ' + fmtPrice(t.price) + ' · ' + fmtMoney(t.liq) + '</option>'
-      ).join('');
-      sel.dataset.key = key;
+    function calculateTokens() {
+      const val = document.getElementById("ethAmountInput").value;
+      if (!val || Number(val) <= 0 || currentPriceWei === 0n) {
+        document.getElementById("estimatedObsText").textContent = "0.00 $OBS";
+        return;
+      }
+      try {
+        const weiIn = ethers.parseEther(val.toString());
+        const tokensOut = (weiIn * 10n**18n) / currentPriceWei;
+        document.getElementById("estimatedObsText").textContent = `${Number(ethers.formatEther(tokensOut)).toLocaleString()} $OBS`;
+      } catch {
+        document.getElementById("estimatedObsText").textContent = "0.00 $OBS";
+      }
     }
 
-    drawChart();
-  }
+    async function buyObsTokens() {
+      if (!presaleContract) { await connectWallet(); return; }
+      const val = document.getElementById("ethAmountInput").value;
+      if (!val || Number(val) <= 0) { setFeedback("Enter a valid ETH amount."); return; }
+      try {
+        setFeedback("Confirm transaction in wallet...");
+        const ref = getReferrerFromUrl();
+        const tx = await presaleContract.buyTokens(ref, { value: ethers.parseEther(val.toString()) });
+        setFeedback("Transaction submitted. Waiting for confirmation...");
+        await tx.wait();
+        setFeedback("Purchase confirmed! Updating balances...");
+        await loadContractData();
+      } catch (err) {
+        setFeedback(err.shortMessage || err.message || "Transaction failed.");
+      }
+    }
 
-  // Başlangıç
-  S = load() || fresh(readCfg());
-  $('cSource').value = S.source;
-  setStatus('Hazır. Canlı modda başlatınca gerçek token verisi çekilir.');
-  render();
+    async function claimObs() {
+      if (!presaleContract) { await connectWallet(); return; }
+      try {
+        setFeedback("Claiming vested $OBS...");
+        const tx = await presaleContract.claimTokens();
+        await tx.wait();
+        setFeedback("$OBS claimed successfully!");
+        await loadContractData();
+      } catch (err) {
+        setFeedback(err.shortMessage || err.message || "Nothing to claim yet.");
+      }
+    }
 
-  // Olaylar
-  $('btnRun').addEventListener('click', toggleRun);
-  $('btnStep').addEventListener('click', () => tick());
-  $('btnReset').addEventListener('click', () => {
-    if (confirm('Deneme bakiyesi sıfırlansın mı?')) resetSim();
-  });
-  $('btnBuy').addEventListener('click', () => {
-    const t = tokById($('buySel').value);
-    const msg = t ? buy(t, readCfg()) : 'Token seçilmedi';
-    setStatus(msg || 'Alım yapıldı (sanal).');
-    save();
-    render();
-  });
-  $('posBody').addEventListener('click', e => {
-    const id = e.target.getAttribute('data-sell');
-    if (!id) return;
-    const pos = S.positions.find(p => p.id === id);
-    if (!pos) return;
-    const t = tokById(pos.tokenId);
-    closePos(pos, t && t.price != null ? t.price : pos.entry, 'Manuel satış (sanal)', readCfg());
-    setStatus('Pozisyon kapatıldı (sanal).');
-    save();
-    render();
-  });
-  $('cSource').addEventListener('change', () => {
-    setStatus('Veri kaynağı değişti. Uygulamak için Sıfırla düğmesine bas.');
-  });
-})();
-</script>
+    async function claimEthRefund() {
+      if (!presaleContract) { await connectWallet(); return; }
+      try {
+        setFeedback("Requesting ETH refund...");
+        const tx = await presaleContract.claimRefund();
+        await tx.wait();
+        setFeedback("Refund completed!");
+        await loadContractData();
+      } catch (err) {
+        setFeedback(err.shortMessage || err.message || "Refund is not active.");
+      }
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text);
+      const orig = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = orig, 1500);
+    }
+
+    function copyRefLink(btn) {
+      const val = document.getElementById("refLinkInput").value;
+      if (val.startsWith("http")) copyText(val, btn);
+    }
+
+    function setFeedback(msg) {
+      document.getElementById("txFeedback").textContent = msg;
+    }
+  </script>
+
+  <script>
+    (function () {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Count-up for numeric figures
+      function countUp(el) {
+        const target = Number(el.dataset.count);
+        if (!target || reduceMotion) return;
+        const duration = 1400;
+        const start = performance.now();
+        function step(now) {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased).toLocaleString("en-US");
+          if (p < 1) requestAnimationFrame(step);
+        }
+        el.textContent = "0";
+        requestAnimationFrame(step);
+      }
+
+      // Scroll reveal + count-up triggers
+      const targets = document.querySelectorAll("[data-reveal]");
+      const counters = document.querySelectorAll("[data-count]");
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries, obs) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-visible");
+            entry.target.querySelectorAll("[data-count]").forEach(countUp);
+            if (entry.target.hasAttribute("data-count")) countUp(entry.target);
+            obs.unobserve(entry.target);
+          });
+        }, { threshold: 0.15 });
+        targets.forEach((el) => io.observe(el));
+      } else {
+        targets.forEach((el) => el.classList.add("is-visible"));
+      }
+
+      // Cursor-following highlight on cards
+      document.querySelectorAll(".card").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+          card.style.setProperty("--my", `${e.clientY - r.top}px`);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
