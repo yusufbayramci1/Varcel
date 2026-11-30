@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OBSIDION ($OBS) — V2 Presale on Robinhood Chain</title>
-  <meta name="description" content="OBSIDION ($OBS) V2 presale on Robinhood Chain. Soft-cap refund protection, vesting claims and a 21M burn floor, all enforced by the smart contract." />
+  <meta name="description" content="OBSIDION ($OBS) V2 presale on Robinhood Chain. Soft-cap refund logic, vesting claims and a 21M burn floor, all enforced by the smart contract." />
+  <meta name="theme-color" content="#07090e" />
   <script>document.documentElement.classList.add("js");</script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.2/ethers.umd.min.js"></script>
@@ -32,7 +33,6 @@
       50% { background-position: 100% 50%; }
     }
 
-    /* Faint grid behind the hero, fading toward the edges */
     .bg-grid {
       background-image:
         linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
@@ -59,7 +59,6 @@
       50% { opacity: 1; transform: translateX(-50%) scale(1.06); }
     }
 
-    /* Cards with a cursor-following highlight */
     .card {
       position: relative;
       overflow: hidden;
@@ -83,7 +82,6 @@
     .card:hover { border-color: rgba(16, 185, 129, 0.3); }
     .card > * { position: relative; z-index: 1; }
 
-    /* Scroll reveal (only when JS is running) */
     .js [data-reveal] {
       opacity: 0;
       transform: translateY(24px);
@@ -94,7 +92,6 @@
     }
     .js [data-reveal].is-visible { opacity: 1; transform: none; }
 
-    /* Scrolling fact ticker */
     .ticker-wrap {
       overflow: hidden;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -123,7 +120,6 @@
       to { transform: translateX(-50%); }
     }
 
-    /* Roadmap timeline */
     .tl { position: relative; padding-left: 2rem; }
     .tl-line {
       position: absolute;
@@ -154,7 +150,6 @@
       box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
     }
 
-    /* Light sweep on the progress bar */
     .shine { position: relative; overflow: hidden; }
     .shine::after {
       content: "";
@@ -170,13 +165,14 @@
       60%, 100% { transform: translateX(280%); }
     }
 
-    /* FAQ: hide the default disclosure marker */
     details summary { list-style: none; }
     details summary::-webkit-details-marker { display: none; }
     details[open] .faq-icon { transform: rotate(45deg); }
     .faq-icon { transition: transform 0.3s ease; }
 
     button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:disabled:active { transform: none; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -208,7 +204,7 @@
            class="hidden sm:inline-block px-3 py-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-gray-200 transition">
           Bridge ETH ↗
         </a>
-        <button id="switchNetworkBtn" onclick="switchToRobinhoodChain()"
+        <button id="switchNetworkBtn" onclick="onSwitchNetwork()"
                 class="hidden px-3 py-2 rounded-xl text-xs font-medium bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 transition">
           Switch Network
         </button>
@@ -220,7 +216,7 @@
     </div>
   </header>
 
-  <main class="flex-1">
+  <main class="flex-1 relative z-10">
 
     <!-- Hero -->
     <section id="top" class="relative overflow-hidden">
@@ -231,7 +227,7 @@
         <div class="lg:col-span-6 space-y-7">
           <div data-reveal class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-medium">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            V2 presale live · Robinhood Chain (ID 4663)
+            V2 presale · Robinhood Chain (ID 4663)
           </div>
 
           <h1 data-reveal style="--d: 80ms" class="text-4xl sm:text-6xl font-bold leading-[1.05] tracking-tight text-white">
@@ -251,17 +247,19 @@
 
         <!-- Presale terminal -->
         <div data-reveal style="--d: 200ms" class="lg:col-span-6 card p-6 sm:p-7 shadow-2xl shadow-emerald-500/5">
+          <noscript><p class="text-sm text-amber-300 mb-4">Enable JavaScript to use the presale terminal.</p></noscript>
+
           <div class="flex items-start justify-between gap-4">
             <div>
               <h2 class="text-xl font-bold text-white">V2 Presale Terminal</h2>
-              <p id="presaleStatusText" class="text-xs text-gray-400 mt-1">Connect your wallet to read contract status.</p>
+              <p id="presaleStatusText" class="text-xs text-gray-400 mt-1">Reading the presale contract...</p>
             </div>
-            <span id="statusBadge" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">LOADING</span>
+            <span id="statusBadge" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold border bg-emerald-500/15 text-emerald-400 border-emerald-500/30">LOADING</span>
           </div>
 
           <div class="mt-6 space-y-2">
             <div class="flex justify-between text-xs">
-              <span class="text-gray-400">Raised <strong id="raisedEthText" class="text-white mono">0.00 ETH</strong></span>
+              <span class="text-gray-400">Raised <strong id="raisedEthText" class="text-white mono">0.0000 ETH</strong></span>
               <span class="text-gray-400">Hard cap <strong id="hardCapText" class="text-white mono">-- ETH</strong></span>
             </div>
             <div class="w-full h-3 rounded-full bg-black/60 overflow-hidden border border-white/10 p-0.5">
@@ -279,7 +277,8 @@
               <span>Wallet <span id="walletBalanceText" class="mono text-gray-200">0.0000 ETH</span></span>
             </div>
             <div class="relative">
-              <input id="ethAmountInput" type="number" step="0.0001" min="0" placeholder="0.05" oninput="calculateTokens()"
+              <input id="ethAmountInput" type="text" inputmode="decimal" autocomplete="off" placeholder="0.05"
+                     oninput="calculateTokens()"
                      class="w-full px-4 py-3.5 rounded-2xl bg-black/60 border border-white/15 text-lg font-bold mono text-white focus:outline-none focus:border-emerald-400" />
               <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 text-gray-200">ETH</span>
             </div>
@@ -306,18 +305,27 @@
               <div><span class="text-gray-500 block">Claimable now</span><span id="userClaimableText" class="font-bold mono text-cyan-400 text-sm">0.00 $OBS</span></div>
             </div>
             <div class="grid grid-cols-2 gap-2 mt-4">
-              <button onclick="claimObs()" class="py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 transition">Claim $OBS</button>
-              <button onclick="claimEthRefund()" class="py-2.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 transition">Claim Refund</button>
+              <button id="claimBtn" onclick="claimObs()" class="py-2.5 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 transition">Claim $OBS</button>
+              <button id="refundBtn" onclick="claimEthRefund()" class="py-2.5 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 transition">Claim Refund</button>
             </div>
           </div>
 
-          <p id="txFeedback" class="mt-4 text-xs text-center mono text-amber-300 min-h-[18px]"></p>
+          <p id="txFeedback" class="mt-4 text-xs text-center mono text-amber-300 min-h-[18px]" role="status" aria-live="polite"></p>
+
+          <div id="walletLinks" class="hidden mt-3 space-y-2">
+            <p class="text-[11px] text-gray-400 text-center">No wallet detected in this browser. Open this page in a wallet app:</p>
+            <div class="grid grid-cols-3 gap-2">
+              <a id="mmLink" href="#" target="_blank" rel="noopener noreferrer" class="text-center text-xs py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-gray-200 transition">MetaMask</a>
+              <a id="cbLink" href="#" target="_blank" rel="noopener noreferrer" class="text-center text-xs py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-gray-200 transition">Coinbase</a>
+              <a id="trustLink" href="#" target="_blank" rel="noopener noreferrer" class="text-center text-xs py-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 text-gray-200 transition">Trust</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- Ticker -->
-    <div class="ticker-wrap">
+    <div class="ticker-wrap" aria-hidden="true">
       <div class="ticker">
         <span>V2 Presale Live</span><span class="dot">●</span>
         <span>Robinhood Chain · ID 4663</span><span class="dot">●</span>
@@ -365,12 +373,12 @@
         <div data-reveal class="card p-7">
           <div class="mono text-emerald-400 text-sm">01</div>
           <h3 class="mt-4 text-lg font-semibold text-white">Connect your wallet</h3>
-          <p class="mt-2 text-sm text-gray-400 leading-relaxed">Use any EVM wallet. You will be prompted to switch to Robinhood Chain (ID 4663) if needed.</p>
+          <p class="mt-2 text-sm text-gray-400 leading-relaxed">Use any EVM wallet. If you are on a phone, open this page inside your wallet app. You will be asked to switch to Robinhood Chain (ID 4663) if needed.</p>
         </div>
         <div data-reveal style="--d: 100ms" class="card p-7">
           <div class="mono text-emerald-400 text-sm">02</div>
           <h3 class="mt-4 text-lg font-semibold text-white">Contribute ETH</h3>
-          <p class="mt-2 text-sm text-gray-400 leading-relaxed">Enter an amount above the minimum buy. The terminal shows your estimated $OBS before you confirm.</p>
+          <p class="mt-2 text-sm text-gray-400 leading-relaxed">Enter an amount at or above the minimum buy. The terminal shows your estimated $OBS before you confirm.</p>
         </div>
         <div data-reveal style="--d: 200ms" class="card p-7">
           <div class="mono text-emerald-400 text-sm">03</div>
@@ -440,7 +448,7 @@
           <div class="card p-6">
             <div class="text-xs mono text-gray-500">PHASE 03 · [DATE]</div>
             <h3 class="mt-2 text-lg font-semibold text-white">[Your next milestone]</h3>
-            <p class="mt-2 text-sm text-gray-400">[Describe the goal, e.g. utility launch or community programs]</p>
+            <p class="mt-2 text-sm text-gray-400">[Describe the goal]</p>
           </div>
         </div>
       </div>
@@ -481,7 +489,7 @@
           <button onclick="copyRefLink(this)"
                   class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold shrink-0">Copy</button>
         </div>
-        <div class="text-xs text-gray-500">Your ref volume: <span id="userRefVol" class="mono text-emerald-400">0.00 ETH</span></div>
+        <div class="text-xs text-gray-500">Your ref volume: <span id="userRefVol" class="mono text-emerald-400">0.0000 ETH</span></div>
       </div>
     </section>
 
@@ -497,7 +505,7 @@
             How do I buy $OBS?
             <span class="faq-icon text-emerald-400 text-xl leading-none">+</span>
           </summary>
-          <p class="mt-3 text-sm text-gray-400 leading-relaxed">Connect a wallet, switch to Robinhood Chain (ID 4663), enter an ETH amount above the minimum buy and confirm the transaction. The estimate in the terminal updates as you type.</p>
+          <p class="mt-3 text-sm text-gray-400 leading-relaxed">Connect a wallet, switch to Robinhood Chain (ID 4663), enter an ETH amount at or above the minimum buy and confirm the transaction. The estimate updates as you type.</p>
         </details>
         <details data-reveal class="card group p-5">
           <summary class="flex items-center justify-between cursor-pointer text-white font-medium">
@@ -526,7 +534,7 @@
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-white/10 py-10 text-sm text-gray-500">
+  <footer class="relative z-10 border-t border-white/10 py-10 text-sm text-gray-500">
     <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-5">
       <div class="text-center md:text-left">
         <div class="font-semibold text-gray-300">OBSIDION ($OBS)</div>
@@ -541,9 +549,15 @@
   </footer>
 
   <script>
-    const PRESALE_ADDRESS = "0xe968f7D5D4757109497060213759E97e4e513a17";
-    const TARGET_CHAIN_ID_DEC = 4663;
-    const TARGET_CHAIN_ID_HEX = "0x1237"; // 4663 in hex
+    // ---------- Configuration ----------
+    const CONFIG = {
+      presale: "0xe968f7D5D4757109497060213759E97e4e513a17",
+      chainIdDec: 4663,
+      chainIdHex: "0x1237",
+      rpcUrl: "https://rpc.robinhoodchain.com",
+      explorerUrl: "https://explorer.robinhoodchain.com",
+      zeroAddress: "0x0000000000000000000000000000000000000000"
+    };
 
     const PRESALE_ABI = [
       "function tokenPriceWei() view returns (uint256)",
@@ -562,226 +576,524 @@
       "function claimRefund()"
     ];
 
-    let provider, signer, userAddress, presaleContract;
-    let currentPriceWei = 0n;
+    // ---------- State ----------
+    const hasLib = typeof ethers !== "undefined";
+    const ZERO = CONFIG.zeroAddress;
+    const $ = (id) => document.getElementById(id);
 
-    function getReferrerFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const ref = params.get("ref");
-      if (ref && ethers.isAddress(ref)) return ref;
-      return "0x0000000000000000000000000000000000000000";
+    let reader = null;          // read-only contract on the public RPC
+    let browserProvider = null; // injected wallet provider
+    let signer = null;
+    let writeContract = null;   // contract bound to the connected wallet
+    let userAddress = null;
+    let wrongNetwork = false;
+    let busy = false;
+
+    let pub = { loaded: false, price: 0n, minBuy: 0n, softCap: 0n, hardCap: 0n, raised: 0n, active: false, finalized: false, refund: false };
+    let user = { contributed: 0n, purchased: 0n, claimed: 0n, claimable: 0n, refVol: 0n, balance: 0n };
+
+    // ---------- Helpers ----------
+    function withTimeout(promise, ms, label) {
+      let timer;
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(label || "Request timed out.")), ms);
+      });
+      return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
-      const ref = getReferrerFromUrl();
-      if (ref !== "0x0000000000000000000000000000000000000000") {
-        document.getElementById("activeRefDisplay").textContent = `Ref: ${ref.slice(0, 6)}...${ref.slice(-4)}`;
-      }
-      if (window.ethereum) {
-        window.ethereum.on("accountsChanged", () => window.location.reload());
-        window.ethereum.on("chainChanged", () => window.location.reload());
-      }
-    });
+    function shortError(err, fallback) {
+      const msg = err?.shortMessage || err?.reason || err?.message || fallback;
+      return String(msg).slice(0, 160);
+    }
 
-    async function connectWallet() {
-      if (!window.ethereum) {
-        setFeedback("MetaMask or Web3 wallet not detected.");
+    function isRejected(err) {
+      return err?.code === 4001 || err?.code === "ACTION_REJECTED";
+    }
+
+    function setFeedback(msg, tone = "info") {
+      const el = $("txFeedback");
+      el.textContent = msg;
+      const colors = { info: "text-amber-300", ok: "text-emerald-300", error: "text-rose-300" };
+      el.className = `mt-4 text-xs text-center mono min-h-[18px] ${colors[tone] || colors.info}`;
+    }
+
+    function setText(id, text) {
+      const el = $(id);
+      if (el) el.textContent = text;
+    }
+
+    function fmtEth(wei, digits = 4) {
+      return `${Number(ethers.formatEther(wei)).toFixed(digits)} ETH`;
+    }
+
+    function fmtObs(wei) {
+      return `${Number(ethers.formatEther(wei)).toLocaleString("en-US", { maximumFractionDigits: 2 })} $OBS`;
+    }
+
+    function getReferrer() {
+      const param = new URLSearchParams(window.location.search).get("ref");
+      try {
+        if (param && ethers.isAddress(param)) return ethers.getAddress(param);
+      } catch (_) {}
+      return ZERO;
+    }
+
+    function renderReferrerTag() {
+      const ref = getReferrer();
+      setText("activeRefDisplay", ref === ZERO ? "Ref: None" : `Ref: ${ref.slice(0, 6)}...${ref.slice(-4)}`);
+    }
+
+    function setupWalletLinks() {
+      const here = window.location.href;
+      const hostPath = `${window.location.host}${window.location.pathname}${window.location.search}`;
+      $("mmLink").href = `https://metamask.app.link/dapp/${hostPath}`;
+      $("cbLink").href = `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(here)}`;
+      $("trustLink").href = `https://link.trustwallet.com/open_url?coin_id=60&url=${encodeURIComponent(here)}`;
+      if (!window.ethereum) $("walletLinks").classList.remove("hidden");
+    }
+
+    async function createReader() {
+      try {
+        const provider = new ethers.JsonRpcProvider(CONFIG.rpcUrl, CONFIG.chainIdDec, { staticNetwork: true });
+        await withTimeout(provider.getBlockNumber(), 8000, "RPC timed out.");
+        return new ethers.Contract(CONFIG.presale, PRESALE_ABI, provider);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    // Try the public RPC first, then the connected wallet
+    async function readWithFallback(fn) {
+      const sources = [reader, writeContract].filter(Boolean);
+      let lastErr = null;
+      for (const c of sources) {
+        try {
+          return await fn(c);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("No connection to Robinhood Chain.");
+    }
+
+    // ---------- Rendering ----------
+    const BADGES = {
+      loading:     ["LOADING",          "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"],
+      unavailable: ["UNAVAILABLE",      "bg-rose-500/15 text-rose-300 border-rose-500/40"],
+      refund:      ["REFUND OPEN",      "bg-rose-500/20 text-rose-300 border-rose-500/40"],
+      finalized:   ["FINALIZED / TGE",  "bg-cyan-500/20 text-cyan-300 border-cyan-500/40"],
+      live:        ["LIVE NOW",         "bg-emerald-500/20 text-emerald-400 border-emerald-500/40"],
+      paused:      ["PAUSED",           "bg-amber-500/20 text-amber-300 border-amber-500/40"]
+    };
+
+    function setBadge(key) {
+      const [label, classes] = BADGES[key];
+      const el = $("statusBadge");
+      el.textContent = label;
+      el.className = `shrink-0 px-3 py-1 rounded-full text-xs font-semibold border ${classes}`;
+    }
+
+    function renderStatus() {
+      if (pub.refund) {
+        setBadge("refund");
+        setText("presaleStatusText", "Soft cap unmet. Contributors can claim full ETH refunds.");
+      } else if (pub.finalized) {
+        setBadge("finalized");
+        setText("presaleStatusText", "Presale completed. Token claims follow the vesting schedule.");
+      } else if (pub.active) {
+        setBadge("live");
+        setText("presaleStatusText", "Accepting ETH contributions on Robinhood Chain.");
+      } else {
+        setBadge("paused");
+        setText("presaleStatusText", "Presale is currently paused.");
+      }
+    }
+
+    function renderPublic() {
+      setText("raisedEthText", fmtEth(pub.raised));
+      setText("hardCapText", `${Number(ethers.formatEther(pub.hardCap)).toFixed(2)} ETH`);
+      setText("softCapText", `${Number(ethers.formatEther(pub.softCap)).toFixed(2)} ETH`);
+      setText("minBuyText", `${ethers.formatEther(pub.minBuy)} ETH`);
+      setText("tokenPriceText", `${ethers.formatEther(pub.price)} ETH`);
+      const pct = pub.hardCap > 0n ? Math.min(Number((pub.raised * 10000n) / pub.hardCap) / 100, 100) : 0;
+      $("progressBar").style.width = `${pct}%`;
+      renderStatus();
+      calculateTokens();
+    }
+
+    function renderUser() {
+      setText("walletBalanceText", fmtEth(user.balance));
+      setText("userContributedText", fmtEth(user.contributed));
+      setText("userPurchasedText", fmtObs(user.purchased));
+      setText("userClaimedText", fmtObs(user.claimed));
+      setText("userClaimableText", fmtObs(user.claimable));
+      setText("userRefVol", fmtEth(user.refVol));
+    }
+
+    function renderButtons() {
+      const canBuy = pub.loaded && pub.active && !pub.finalized && !pub.refund;
+      const buy = $("buyBtn");
+      buy.disabled = busy || wrongNetwork || (pub.loaded && !canBuy);
+      if (!pub.loaded) buy.textContent = "Buy $OBS";
+      else if (canBuy) buy.textContent = "Buy $OBS";
+      else if (pub.refund) buy.textContent = "Refunds open";
+      else if (pub.finalized) buy.textContent = "Presale ended";
+      else buy.textContent = "Not accepting contributions";
+
+      // Before connecting these stay clickable, so the click starts the wallet flow
+      $("claimBtn").disabled = busy || (userAddress !== null && user.claimable <= 0n);
+      $("refundBtn").disabled = busy || (userAddress !== null && (!pub.refund || user.contributed <= 0n));
+      $("connectBtn").disabled = busy;
+    }
+
+    function renderWalletUI() {
+      $("connectBtn").textContent = userAddress
+        ? `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`
+        : "Connect Wallet";
+      $("switchNetworkBtn").classList.toggle("hidden", !wrongNetwork);
+      if (userAddress) {
+        $("refLinkInput").value = `${window.location.origin}${window.location.pathname}?ref=${userAddress}`;
+      }
+      renderButtons();
+    }
+
+    function showUnavailable(msg) {
+      setBadge("unavailable");
+      setText("presaleStatusText", msg);
+    }
+
+    function setBusy(on) {
+      busy = on;
+      renderButtons();
+    }
+
+    // ---------- Contract reads ----------
+    async function loadPublicState() {
+      const result = await readWithFallback((c) =>
+        withTimeout(Promise.all([
+          c.tokenPriceWei(),
+          c.minContributionWei(),
+          c.softCapWei(),
+          c.hardCapWei(),
+          c.totalRaisedWei(),
+          c.presaleActive(),
+          c.presaleFinalized(),
+          c.refundEnabled()
+        ]), 15000, "Contract read timed out.")
+      );
+      const [price, minBuy, softCap, hardCap, raised, active, finalized, refund] = result;
+      pub = { loaded: true, price, minBuy, softCap, hardCap, raised, active, finalized, refund };
+      renderPublic();
+    }
+
+    async function loadUserState() {
+      if (!userAddress) return;
+      const [buyer, claimable] = await readWithFallback((c) =>
+        withTimeout(Promise.all([
+          c.buyers(userAddress),
+          c.getClaimableAmount(userAddress)
+        ]), 15000, "Account read timed out.")
+      );
+      const balance = browserProvider
+        ? await browserProvider.getBalance(userAddress).catch(() => 0n)
+        : 0n;
+      user = {
+        contributed: buyer.ethContributed,
+        purchased: buyer.tokensPurchased,
+        claimed: buyer.tokensClaimed,
+        claimable,
+        refVol: buyer.referralVolumeWei,
+        balance
+      };
+      renderUser();
+    }
+
+    async function refreshAll() {
+      await loadPublicState();
+      if (userAddress) await loadUserState();
+      renderButtons();
+    }
+
+    // ---------- Wallet ----------
+    async function ensureNetwork() {
+      const net = await browserProvider.getNetwork();
+      if (Number(net.chainId) === CONFIG.chainIdDec) {
+        wrongNetwork = false;
         return;
       }
-      try {
-        provider = new ethers.BrowserProvider(window.ethereum);
-        await provider.send("eth_requestAccounts", []);
-        signer = await provider.getSigner();
-        userAddress = await signer.getAddress();
-
-        document.getElementById("connectBtn").textContent = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
-        const refUrl = `${window.location.origin}${window.location.pathname}?ref=${userAddress}`;
-        document.getElementById("refLinkInput").value = refUrl;
-
-        const network = await provider.getNetwork();
-        if (Number(network.chainId) !== TARGET_CHAIN_ID_DEC) {
-          document.getElementById("switchNetworkBtn").classList.remove("hidden");
-          setFeedback("Wrong network! Please switch to Robinhood Chain (4663).");
-          return;
-        }
-
-        document.getElementById("switchNetworkBtn").classList.add("hidden");
-        presaleContract = new ethers.Contract(PRESALE_ADDRESS, PRESALE_ABI, signer);
-        await loadContractData();
-      } catch (err) {
-        setFeedback(err.shortMessage || err.message || "Connection failed.");
-      }
+      wrongNetwork = true;
+      renderWalletUI();
+      throw new Error("Wrong network. Switch to Robinhood Chain (4663).");
     }
 
     async function switchToRobinhoodChain() {
-      if (!window.ethereum) return;
       try {
         await window.ethereum.request({
           method: "wallet_switchEthereumChain",
-          params: [{ chainId: TARGET_CHAIN_ID_HEX }]
+          params: [{ chainId: CONFIG.chainIdHex }]
         });
-      } catch (switchError) {
-        if (switchError.code === 4902) {
+      } catch (err) {
+        if (err?.code === 4902 || err?.data?.originalError?.code === 4902) {
           await window.ethereum.request({
             method: "wallet_addEthereumChain",
             params: [{
-              chainId: TARGET_CHAIN_ID_HEX,
+              chainId: CONFIG.chainIdHex,
               chainName: "Robinhood Chain",
               nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
-              rpcUrls: ["https://rpc.robinhoodchain.com"],
-              blockExplorerUrls: ["https://explorer.robinhoodchain.com"]
+              rpcUrls: [CONFIG.rpcUrl],
+              blockExplorerUrls: [CONFIG.explorerUrl]
             }]
           });
-        }
-      }
-    }
-
-    async function loadContractData() {
-      if (!presaleContract || !userAddress) return;
-      try {
-        const [
-          priceWei, minBuyWei, softCapWei, hardCapWei, raisedWei,
-          isActive, isFinalized, isRefund, buyerData, claimableWei, ethBal
-        ] = await Promise.all([
-          presaleContract.tokenPriceWei(),
-          presaleContract.minContributionWei(),
-          presaleContract.softCapWei(),
-          presaleContract.hardCapWei(),
-          presaleContract.totalRaisedWei(),
-          presaleContract.presaleActive(),
-          presaleContract.presaleFinalized(),
-          presaleContract.refundEnabled(),
-          presaleContract.buyers(userAddress),
-          presaleContract.getClaimableAmount(userAddress),
-          provider.getBalance(userAddress)
-        ]);
-
-        currentPriceWei = priceWei;
-
-        document.getElementById("walletBalanceText").textContent = `${Number(ethers.formatEther(ethBal)).toFixed(4)} ETH`;
-        document.getElementById("raisedEthText").textContent = `${Number(ethers.formatEther(raisedWei)).toFixed(4)} ETH`;
-        document.getElementById("hardCapText").textContent = `${Number(ethers.formatEther(hardCapWei)).toFixed(2)} ETH`;
-        document.getElementById("softCapText").textContent = `${Number(ethers.formatEther(softCapWei)).toFixed(2)} ETH`;
-        document.getElementById("minBuyText").textContent = `${ethers.formatEther(minBuyWei)} ETH`;
-        document.getElementById("tokenPriceText").textContent = `${ethers.formatEther(priceWei)} ETH`;
-
-        const pct = hardCapWei > 0n ? Number((raisedWei * 10000n) / hardCapWei) / 100 : 0;
-        document.getElementById("progressBar").style.width = `${Math.min(pct, 100)}%`;
-
-        const badge = document.getElementById("statusBadge");
-        const statusDesc = document.getElementById("presaleStatusText");
-        if (isRefund) {
-          badge.textContent = "REFUND OPEN";
-          badge.className = "shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40";
-          statusDesc.textContent = "Soft cap unmet. Contributors can claim full ETH refunds.";
-        } else if (isFinalized) {
-          badge.textContent = "FINALIZED / TGE";
-          badge.className = "shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
-          statusDesc.textContent = "Presale completed. Token claims active per vesting schedule.";
-        } else if (isActive) {
-          badge.textContent = "LIVE NOW";
-          badge.className = "shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
-          statusDesc.textContent = "Accepting ETH contributions on Robinhood Chain.";
         } else {
-          badge.textContent = "PAUSED";
-          badge.className = "shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40";
-          statusDesc.textContent = "Presale is currently paused by admin.";
+          throw err;
         }
-
-        document.getElementById("userContributedText").textContent = `${Number(ethers.formatEther(buyerData.ethContributed)).toFixed(4)} ETH`;
-        document.getElementById("userPurchasedText").textContent = `${Number(ethers.formatEther(buyerData.tokensPurchased)).toLocaleString()} $OBS`;
-        document.getElementById("userClaimedText").textContent = `${Number(ethers.formatEther(buyerData.tokensClaimed)).toLocaleString()} $OBS`;
-        document.getElementById("userClaimableText").textContent = `${Number(ethers.formatEther(claimableWei)).toLocaleString()} $OBS`;
-        document.getElementById("userRefVol").textContent = `${Number(ethers.formatEther(buyerData.referralVolumeWei)).toFixed(4)} ETH`;
-        setFeedback("");
-      } catch (err) {
-        setFeedback("Connected, but could not read contract state. Check RPC/Network.");
       }
     }
 
-    function calculateTokens() {
-      const val = document.getElementById("ethAmountInput").value;
-      if (!val || Number(val) <= 0 || currentPriceWei === 0n) {
-        document.getElementById("estimatedObsText").textContent = "0.00 $OBS";
+    async function onSwitchNetwork() {
+      if (busy) return;
+      if (!window.ethereum) {
+        setFeedback("No wallet detected in this browser.", "error");
         return;
       }
+      setBusy(true);
       try {
-        const weiIn = ethers.parseEther(val.toString());
-        const tokensOut = (weiIn * 10n**18n) / currentPriceWei;
-        document.getElementById("estimatedObsText").textContent = `${Number(ethers.formatEther(tokensOut)).toLocaleString()} $OBS`;
-      } catch {
-        document.getElementById("estimatedObsText").textContent = "0.00 $OBS";
+        await switchToRobinhoodChain();
+      } catch (err) {
+        setFeedback(isRejected(err) ? "Network switch cancelled." : shortError(err, "Could not switch network."), "error");
+        setBusy(false);
+        return;
       }
+      setBusy(false);
+      await connectWallet();
+    }
+
+    async function connectWallet() {
+      if (!hasLib) {
+        setFeedback("The page library failed to load. Refresh and try again.", "error");
+        return;
+      }
+      if (!window.ethereum) {
+        $("walletLinks").classList.remove("hidden");
+        setFeedback("No wallet detected in this browser. Open this page in a wallet app below.", "error");
+        return;
+      }
+      if (busy) return;
+
+      setBusy(true);
+      try {
+        browserProvider = new ethers.BrowserProvider(window.ethereum);
+        await browserProvider.send("eth_requestAccounts", []);
+        await ensureNetwork();
+        signer = await browserProvider.getSigner();
+        userAddress = await signer.getAddress();
+        writeContract = new ethers.Contract(CONFIG.presale, PRESALE_ABI, signer);
+        renderWalletUI();
+        await refreshAll();
+        setFeedback("Wallet connected.", "ok");
+      } catch (err) {
+        setFeedback(isRejected(err) ? "Connection cancelled." : shortError(err, "Could not connect wallet."), "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // ---------- Actions ----------
+    function calculateTokens() {
+      let out = "0.00 $OBS";
+      if (hasLib) {
+        try {
+          const raw = $("ethAmountInput").value.trim();
+          if (raw && Number(raw) > 0 && pub.price > 0n) {
+            const wei = ethers.parseEther(raw);
+            out = fmtObs((wei * 10n ** 18n) / pub.price);
+          }
+        } catch (_) {}
+      }
+      setText("estimatedObsText", out);
     }
 
     async function buyObsTokens() {
-      if (!presaleContract) { await connectWallet(); return; }
-      const val = document.getElementById("ethAmountInput").value;
-      if (!val || Number(val) <= 0) { setFeedback("Enter a valid ETH amount."); return; }
+      if (!hasLib) return;
+      if (!writeContract) {
+        await connectWallet();
+        return;
+      }
+      if (busy) return;
+
+      const raw = $("ethAmountInput").value.trim();
+      let value = 0n;
       try {
-        setFeedback("Confirm transaction in wallet...");
-        const ref = getReferrerFromUrl();
-        const tx = await presaleContract.buyTokens(ref, { value: ethers.parseEther(val.toString()) });
+        value = ethers.parseEther(raw || "0");
+      } catch (_) {}
+      if (value <= 0n) {
+        setFeedback("Enter a valid ETH amount.", "error");
+        return;
+      }
+      if (pub.minBuy > 0n && value < pub.minBuy) {
+        setFeedback(`Minimum buy is ${ethers.formatEther(pub.minBuy)} ETH.`, "error");
+        return;
+      }
+      if (!pub.active || pub.finalized || pub.refund) {
+        setFeedback("The presale is not accepting contributions right now.", "error");
+        return;
+      }
+      if (user.balance > 0n && value > user.balance) {
+        setFeedback("Not enough ETH in this wallet for that amount.", "error");
+        return;
+      }
+
+      setBusy(true);
+      try {
+        await ensureNetwork();
+        setFeedback("Confirm the transaction in your wallet...");
+        const tx = await writeContract.buyTokens(getReferrer(), { value });
         setFeedback("Transaction submitted. Waiting for confirmation...");
         await tx.wait();
-        setFeedback("Purchase confirmed! Updating balances...");
-        await loadContractData();
+        await refreshAll();
+        setFeedback("Purchase confirmed.", "ok");
       } catch (err) {
-        setFeedback(err.shortMessage || err.message || "Transaction failed.");
+        setFeedback(isRejected(err) ? "Transaction cancelled." : shortError(err, "Transaction failed."), "error");
+      } finally {
+        setBusy(false);
       }
     }
 
     async function claimObs() {
-      if (!presaleContract) { await connectWallet(); return; }
+      if (!hasLib) return;
+      if (!writeContract) {
+        await connectWallet();
+        return;
+      }
+      if (busy) return;
+      if (user.claimable <= 0n) {
+        setFeedback("Nothing to claim yet.", "error");
+        return;
+      }
+
+      setBusy(true);
       try {
+        await ensureNetwork();
         setFeedback("Claiming vested $OBS...");
-        const tx = await presaleContract.claimTokens();
+        const tx = await writeContract.claimTokens();
         await tx.wait();
-        setFeedback("$OBS claimed successfully!");
-        await loadContractData();
+        await refreshAll();
+        setFeedback("$OBS claimed successfully.", "ok");
       } catch (err) {
-        setFeedback(err.shortMessage || err.message || "Nothing to claim yet.");
+        setFeedback(isRejected(err) ? "Claim cancelled." : shortError(err, "Claim failed."), "error");
+      } finally {
+        setBusy(false);
       }
     }
 
     async function claimEthRefund() {
-      if (!presaleContract) { await connectWallet(); return; }
+      if (!hasLib) return;
+      if (!writeContract) {
+        await connectWallet();
+        return;
+      }
+      if (busy) return;
+      if (!pub.refund) {
+        setFeedback("Refunds are not open.", "error");
+        return;
+      }
+      if (user.contributed <= 0n) {
+        setFeedback("No contribution found for this wallet.", "error");
+        return;
+      }
+
+      setBusy(true);
       try {
+        await ensureNetwork();
         setFeedback("Requesting ETH refund...");
-        const tx = await presaleContract.claimRefund();
+        const tx = await writeContract.claimRefund();
         await tx.wait();
-        setFeedback("Refund completed!");
-        await loadContractData();
+        await refreshAll();
+        setFeedback("Refund completed.", "ok");
       } catch (err) {
-        setFeedback(err.shortMessage || err.message || "Refund is not active.");
+        setFeedback(isRejected(err) ? "Refund cancelled." : shortError(err, "Refund failed."), "error");
+      } finally {
+        setBusy(false);
       }
     }
 
-    function copyText(text, btn) {
-      navigator.clipboard.writeText(text);
-      const orig = btn.textContent;
-      btn.textContent = "Copied!";
-      setTimeout(() => btn.textContent = orig, 1500);
+    function flash(btn, label) {
+      if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+      btn.textContent = label;
+      setTimeout(() => { btn.textContent = btn.dataset.label; }, 1500);
+    }
+
+    async function copyText(text, btn) {
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch (_) {
+        // Fallback for browsers that block the async clipboard API
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        ta.remove();
+      }
+      flash(btn, ok ? "Copied!" : "Copy failed");
     }
 
     function copyRefLink(btn) {
-      const val = document.getElementById("refLinkInput").value;
-      if (val.startsWith("http")) copyText(val, btn);
+      const val = $("refLinkInput").value;
+      if (!val.startsWith("http")) {
+        setFeedback("Connect your wallet to generate a referral link.", "error");
+        return;
+      }
+      copyText(val, btn);
     }
 
-    function setFeedback(msg) {
-      document.getElementById("txFeedback").textContent = msg;
+    // ---------- Init ----------
+    async function init() {
+      setupWalletLinks();
+      renderReferrerTag();
+
+      if (!hasLib) {
+        showUnavailable("The page library failed to load. Refresh the page.");
+        setFeedback("The page library failed to load. Refresh and try again.", "error");
+        return;
+      }
+
+      reader = await createReader();
+      try {
+        await loadPublicState();
+      } catch (err) {
+        showUnavailable(reader
+          ? "Could not read the presale contract right now. Try again shortly."
+          : "Could not reach Robinhood Chain. Connect a wallet to retry.");
+      }
+      renderButtons();
+
+      if (window.ethereum) {
+        window.ethereum.on?.("accountsChanged", () => window.location.reload());
+        window.ethereum.on?.("chainChanged", () => window.location.reload());
+        try {
+          const accounts = await window.ethereum.request({ method: "eth_accounts" });
+          if (accounts && accounts.length) await connectWallet();
+        } catch (_) {}
+      }
     }
+
+    init();
   </script>
 
   <script>
     (function () {
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // Count-up for numeric figures
       function countUp(el) {
         const target = Number(el.dataset.count);
-        if (!target || reduceMotion) return;
+        if (!target || reduceMotion || el.dataset.counted) return;
+        el.dataset.counted = "1";
         const duration = 1400;
         const start = performance.now();
         function step(now) {
@@ -794,16 +1106,13 @@
         requestAnimationFrame(step);
       }
 
-      // Scroll reveal + count-up triggers
       const targets = document.querySelectorAll("[data-reveal]");
-      const counters = document.querySelectorAll("[data-count]");
       if ("IntersectionObserver" in window) {
         const io = new IntersectionObserver((entries, obs) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting) return;
             entry.target.classList.add("is-visible");
             entry.target.querySelectorAll("[data-count]").forEach(countUp);
-            if (entry.target.hasAttribute("data-count")) countUp(entry.target);
             obs.unobserve(entry.target);
           });
         }, { threshold: 0.15 });
@@ -812,7 +1121,6 @@
         targets.forEach((el) => el.classList.add("is-visible"));
       }
 
-      // Cursor-following highlight on cards
       document.querySelectorAll(".card").forEach((card) => {
         card.addEventListener("pointermove", (e) => {
           const r = card.getBoundingClientRect();
